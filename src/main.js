@@ -1,3 +1,3 @@
 const newParagraph = document.createElement("p");
-newParagraph.textContent = "Test Script Loaded";
+newParagraph.textContent = "MAIN Test Loaded";
 document.body.appendChild(newParagraph);
