@@ -1,0 +1,143 @@
+[
+  {
+    "title": "Write the README with the game concept",
+    "epic": "Repo and deployment",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Write the README so a visitor understands the project: a text-and-UI incremental/idler about someone with amnesia stuck on a space station, repeating loops, with survival needs and meta progression through knowledge and familiarity. Link to the docs folder.",
+    "doneWhen": "The README states the game's concept in a short paragraph and links to the design docs."
+  },
+  {
+    "title": "Add the design docs to a docs/ folder",
+    "epic": "Repo and deployment",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Copy the eight design docs (README, roadmap, time-and-actions, survival, locations-and-persistence, familiarity-and-knowledge, loops-screens-and-saving, open-questions) into docs/. The design README currently points to design/ paths while the roadmap says docs/, so make every path match the real folder layout.",
+    "doneWhen": "All eight docs are in docs/ and every file path mentioned in them is correct."
+  },
+  {
+    "title": "Add a blank index.html that loads a JS module and logs a message",
+    "epic": "Repo and deployment",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Create index.html with a <script type=\"module\"> tag pointing at a small JS file that logs 'Ringfall loaded' to the browser console.",
+    "doneWhen": "Opening the page through a local server shows 'Ringfall loaded' in the browser console."
+  },
+  {
+    "title": "Enable GitHub Pages",
+    "epic": "Repo and deployment",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "In the repo's Settings, turn on GitHub Pages and serve from the main branch root so playtest builds are public.",
+    "doneWhen": "The public GitHub Pages URL loads the page and shows the console message."
+  },
+  {
+    "title": "Document how to run the game locally",
+    "epic": "Repo and deployment",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Browsers will not load ES modules when you double-click an HTML file, so a tiny local server is needed. Add the command to the README (for example `python -m http.server` and then open http://localhost:8000).",
+    "doneWhen": "Following the README steps on a clean checkout opens the page locally."
+  },
+  {
+    "title": "Create the src/ folder structure",
+    "epic": "Project structure",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Create src/engine, src/ui, src/data and src/storage. Put a short README.md in each saying what belongs there (engine: game rules, never touches the page; ui: reads state and draws it; data: actions, needs, text; storage: save and load).",
+    "doneWhen": "The four folders exist in the repo, each with a short note on its purpose."
+  },
+  {
+    "title": "Add package.json with module type",
+    "epic": "Project structure",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Run `npm init -y` and set \"type\": \"module\" so Node treats .js files as ES modules (needed for running tests).",
+    "doneWhen": "package.json exists with \"type\": \"module\" and `npm` commands run without errors."
+  },
+  {
+    "title": "Add src/main.js as the entry point",
+    "epic": "Project structure",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Create src/main.js and load it from index.html instead of the temporary logging file.",
+    "doneWhen": "The page runs src/main.js and still logs the console message."
+  },
+  {
+    "title": "Add a trivial engine module imported by main.js",
+    "epic": "Project structure",
+    "milestone": "M0: Project setup",
+    "labels": ["Engine"],
+    "description": "Create a tiny function in src/engine (for example `add(a, b)`) and import it from src/main.js. This proves imports work across folders and gives the test setup something to test. It will be deleted once real engine code exists.",
+    "doneWhen": "main.js imports the function and logs its result in the browser.",
+    "test": "Covered by the trivial test in the Testing setup epic."
+  },
+  {
+    "title": "Write the folder rules in the README",
+    "epic": "Project structure",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Document the architecture rules: engine code never touches the page; content lives in data files; all game state is plain data; saving goes through one storage module; keys go through an input module.",
+    "doneWhen": "The README lists these rules."
+  },
+  {
+    "title": "Add a tests/ folder and an npm test script",
+    "epic": "Testing setup",
+    "milestone": "M0: Project setup",
+    "labels": ["Testing"],
+    "description": "Create tests/ and add `\"test\": \"node --test\"` to the scripts section of package.json. This uses Node's built-in test runner, so nothing needs installing. Needs the package.json ticket done first.",
+    "doneWhen": "`npm test` runs without errors (it may report zero tests).",
+    "test": "Run `npm test`."
+  },
+  {
+    "title": "Write one trivial passing test",
+    "epic": "Testing setup",
+    "milestone": "M0: Project setup",
+    "labels": ["Testing"],
+    "description": "Add tests/trivial.test.js that imports the trivial engine function and checks its result with node:test and node:assert. Needs the trivial engine module done first.",
+    "doneWhen": "`npm test` reports one passing test.",
+    "test": "tests/trivial.test.js"
+  },
+  {
+    "title": "Confirm a failing test makes npm test fail",
+    "epic": "Testing setup",
+    "milestone": "M0: Project setup",
+    "labels": ["Testing"],
+    "description": "Temporarily add a test that fails on purpose and check that `npm test` reports a failure. Then remove it. This proves the test setup can actually catch problems.",
+    "doneWhen": "`npm test` reports a failure while the bad test exists, and passes again after it is removed.",
+    "test": "A temporary failing test, removed afterwards."
+  },
+  {
+    "title": "Document how to run tests in the README",
+    "epic": "Testing setup",
+    "milestone": "M0: Project setup",
+    "labels": ["Testing"],
+    "description": "Add a short Testing section to the README: how to install Node, how to run `npm test`, where tests live, and the project rule that every ticket with a testable output must include a test.",
+    "doneWhen": "The README has a Testing section with the command and the rule."
+  },
+  {
+    "title": "Add a GitHub Actions workflow that runs the tests (optional)",
+    "epic": "Testing setup",
+    "milestone": "M0: Project setup",
+    "labels": ["Testing"],
+    "description": "Add .github/workflows/test.yml so GitHub runs `npm test` on every push and pull request and shows a green check or red X next to each commit. Optional: skip or defer if it feels like too much for now; nothing else depends on it.",
+    "doneWhen": "A push to the repo shows a passing check on the commit.",
+    "test": "The workflow itself runs `npm test`."
+  },
+  {
+    "title": "Create the GitHub Project board",
+    "epic": "Board and issue setup",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "In the repo's Projects tab, create a board with Backlog, Ready, In progress and Done columns and add the repo's issues to it. This is done by hand because creating boards needs extra GitHub permissions the ticket script does not use.",
+    "doneWhen": "The board exists and shows the issues created by the script."
+  },
+  {
+    "title": "Add the issue template",
+    "epic": "Board and issue setup",
+    "milestone": "M0: Project setup",
+    "labels": [],
+    "description": "Add .github/ISSUE_TEMPLATE/ticket.md (provided with the script) so any ticket made by hand has the same Description, Done when and Test sections.",
+    "doneWhen": "Creating a new issue on GitHub offers the Ticket template."
+  }
+]

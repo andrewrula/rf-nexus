@@ -1,0 +1,43 @@
+[
+  {
+    "title": "Decide: offline bonus",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": ["decision", "later"],
+    "description": "Should the whole game run faster to compensate for time the player was away? Cheap preparation already planned: one global speed multiplier in the engine and a 'last saved at' timestamp in every save. See docs/open-questions.md.",
+    "doneWhen": "A decision is written into docs/loops-screens-and-saving.md and this issue is closed."
+  },
+  {
+    "title": "Decide: fast-forward for very long actions",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": ["decision", "later"],
+    "description": "Wait is currently the only exception to the one-speed rule. Should actions that take hours also be sped up, with a warning?",
+    "doneWhen": "A decision is written into docs/time-and-actions.md and this issue is closed."
+  },
+  {
+    "title": "Decide: queue validation and prerequisites",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": ["decision", "later"],
+    "description": "Work out the queue validation logic explicitly before M2: front versus end insertion, what happens when cancelling an action that others depend on, and whether dependent actions are blocked from being added. Until then the fallback is to check prerequisites only when an action starts.",
+    "doneWhen": "The chosen approach is written into docs/time-and-actions.md and tickets can be written for it."
+  },
+  {
+    "title": "Decide: knowledge gating",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": ["decision", "later"],
+    "description": "When the player lacks a piece of knowledge, is the action unavailable (hidden or locked) or available but impractical (very slow, or can fail)? Locking is simpler; blind attempts are more flavorful. Both could be used for different kinds of knowledge. Needed before M3.",
+    "doneWhen": "A decision is written into docs/familiarity-and-knowledge.md and this issue is closed."
+  },
+  {
+    "title": "Add an off switch for low-resource auto-pause",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": ["decision", "later", "Engine"],
+    "description": "The queue auto-pauses at a survival warning threshold, on by default. Add the planned setting that turns this off, stored in settings (separate from run and meta state).",
+    "doneWhen": "A setting turns the auto-pause on or off and the choice survives a reload.",
+    "test": "A simulation test confirms the queue keeps running past the warning threshold when the setting is off."
+  }
+]

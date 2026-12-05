@@ -1,0 +1,21 @@
+{
+  "labels": [
+    { "name": "Engine", "color": "1d76db", "description": "Game rules and simulation code (src/engine)" },
+    { "name": "UI", "color": "0e8a16", "description": "Drawing the game on the page (src/ui)" },
+    { "name": "Data", "color": "fbca04", "description": "Content in data files (src/data)" },
+    { "name": "Storage", "color": "5319e7", "description": "Saving and loading (src/storage)" },
+    { "name": "Testing", "color": "bfd4f2", "description": "Automated tests and test tooling" },
+    { "name": "decision", "color": "d93f0b", "description": "A design decision still to be made" },
+    { "name": "later", "color": "cfd3d7", "description": "Parked for a later milestone" }
+  ],
+  "milestones": [
+    { "title": "M0: Project setup", "description": "Repo, structure, tests, board." },
+    { "title": "M1: Vertical slice", "description": "One action, one resource, one progress bar, one log line, one way to die." },
+    { "title": "M2: Core systems", "description": "Multiple actions and resources, queue, locations, familiarity, save/load, settings." },
+    { "title": "M3: Loops and meta progression", "description": "Loop reset, summary screen, knowledge, station map, screen flow." },
+    { "title": "M4: Narrative and dynamic text", "description": "Narrative moments, text variants, goals." },
+    { "title": "M5: Content and polish", "description": "" },
+    { "title": "M6: Release", "description": "itch.io first, Steam later." },
+    { "title": "Later", "description": "Parking lot for decisions and deferred features." }
+  ]
+}
