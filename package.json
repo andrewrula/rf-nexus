@@ -1,0 +1,24 @@
+{
+  "name": "rf-nexus",
+  "version": "1.0.0",
+  "description": "RF Nexus is an idle/incremental game based on the Ringfall property, by Andrew Rula",
+  "main": "test.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrewrula/rf-nexus.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/andrewrula/rf-nexus/issues"
+  },
+  "homepage": "https://github.com/andrewrula/rf-nexus#readme"
+}
