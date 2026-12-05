@@ -5,7 +5,7 @@ document.body.appendChild(newParagraph);
 
 const addCheckParagraph = document.createElement("p");
 addCheckParagraph.textContent = "Add Test Loaded. Success on 4"
-addsolve = add(2, 2)
+var addsolve = add(2, 2)
 console.log(addsolve)
 //addCheckParagraph.append.textContent = addsolve
 //document.body.appendChild(addCheckParagraph);
