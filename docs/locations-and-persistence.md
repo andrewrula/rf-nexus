@@ -1,0 +1,38 @@
+# Locations and Persistence
+
+## Locations
+
+- **[Decided]** The game has locations. A "scene" is a location.
+- **[Decided]** Almost all actions are **location-sensitive**: they can be done only in their location. A few work anywhere (Wait is the clear example).
+- **[Decided]** Moving between locations is done by specific **movement actions**. Movement is an ordinary action with a duration, so time still passes only through actions.
+- **[Proposed]** Each action definition declares where it can be done. The UI shows only the actions available in the current location.
+- **[Proposed]** Starting station layout (not confirmed, working proposal only):
+  - **Sleeping quarters**, where the character wakes with no memory
+  - **Corridor**, a hub connecting the rest
+  - **Galley**, for food and water
+  - **Life support room**, tied to the air supply
+- **[Open]** The detailed location and movement design (how locations connect, what a map needs). See `open-questions.md`.
+
+## What resets, what persists
+
+- **[Decided]** Everything in a loop resets by default. The player starts from the same fixed template each loop, with nothing.
+- **[Decided]** Each action has a **persistence** property: **ephemeral** (default) or **persistent**, declared in its data file.
+  - **Ephemeral** partial progress clears when the loop ends and when the player leaves the location.
+  - **Persistent** partial progress survives both leaving a location and the loop ending. Example: reading a book can be resumed in a later loop with no loss. Pushing a box across the room is ephemeral and resets.
+- **[Decided]** Leaving a location clears the queue.
+- **[Decided]** The game warns before leaving would discard ephemeral progress, with a "don't ask again" checkbox (also in settings).
+- **[Decided]** Primed (auto-cancelled) ephemeral actions disappear when the player leaves the location.
+
+## State is split into three kinds
+
+- **[Decided]** **Run state** resets every loop: current location, resources, queue, in-progress ephemeral actions, loop counters.
+- **[Decided]** **Meta state** survives loops: familiarity, knowledge, persistent action progress. See `familiarity-and-knowledge.md`.
+- **[Proposed]** **Settings** are a third kind, separate from both. They do not reset with loops and are not progression. Settings so far:
+  - low-resource auto-pause (on by default)
+  - leave-location discard warning (on by default)
+  - show familiarity numbers in tooltips (off by default)
+- **[Proposed]** Meta state changes live during a loop (for example, familiarity updates the moment an action completes), and it is saved regularly, not only at loop end.
+
+## Changing the starting conditions
+
+- **[Decided]** Loop conditions change only through **specific narrative moments**. There is no generic "start with more stuff" system. See `familiarity-and-knowledge.md`.
