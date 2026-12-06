@@ -11,3 +11,7 @@ export function createClock() {
 export function getTime(clock){
     return clock.timeMs
 }
+
+export function advance (clock,ms){
+    clock.timeMs = clock.timeMs + ms;
+    return clock.timeMs}   
