@@ -1,4 +1,7 @@
-import {add} from "./engine/engine.js"
+import { add } from "./engine/engine.js"
+import { createClock } from "./engine/clock.js";
+import { getTime } from "./engine/clock.js";
+
 const newParagraph = document.createElement("p");
 newParagraph.textContent = "MAIN Test Loaded";
 document.body.appendChild(newParagraph);
@@ -12,3 +15,10 @@ console.log(addsolve)
 const addAnswerParagraph = document.createElement("p");
 addAnswerParagraph.textContent = addsolve
 document.body.appendChild(addAnswerParagraph);
+
+var testclock = createClock();
+console.log(testclock)
+const createClockTestPara = document.createElement("p")
+createClockTestPara.textContent = JSON.stringify(testclock)
+document.body.appendChild(createClockTestPara)
+console.log(getTime(testclock))
