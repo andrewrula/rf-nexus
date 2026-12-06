@@ -1,0 +1,155 @@
+[
+  {
+    "title": "Create clock.js with createClock() and getTime()",
+    "epic": "Game clock",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** creates the game's clock. Game time in this project is *not* the real time on your computer. It is a number that only moves when the game tells it to, which makes the game predictable and easy to test. The number is stored in **milliseconds** (1000 ms = 1 second) as a whole number, which avoids the tiny rounding errors that decimals can cause.\n\n**Why a plain object:** the clock is just an object with one field, `timeMs`, starting at `0`. Keeping it as plain data (no hidden variables inside the module) means a test can create as many clocks as it likes, and the whole game state can be saved as text later.\n\n### Steps\n1. Create `src/engine/clock.js`.\n2. Write a function `createClock()` that returns a new object with `timeMs` set to `0`.\n3. Write a function `getTime(clock)` that takes a clock and returns its `timeMs`.\n4. Put `export` in front of both functions so other files can import them.\n5. Create `tests/clock.test.js` and write the test described below. This is your first real test, so see the notes in the Test section on how a test file is put together.\n6. Run `npm test`. To run only this file, use `node --test tests/clock.test.js`.\n\n### Watch out for\n- Don't keep the time in a variable at the top of the file. Each call to `createClock()` must return its own fresh object.\n- Import paths are relative to the file doing the importing. From `tests/`, the clock is at `../src/engine/clock.js`. The `..` means \"up one folder\". Capitalization matters, and so does the `.js` ending.",
+    "doneWhen": "A brand new clock reads 0 when you call `getTime()` on it, and the test passes.",
+    "test": "**How a test file is put together** (you did this once already in the trivial test ticket):\n- Import `test` from `\"node:test\"` and `assert` from `\"node:assert/strict\"`, plus the functions you are testing.\n- A test is a call to `test()` with a description string and a function holding the steps.\n- Inside the function, set things up, call your code, then check the result with `assert.equal(actual, expected)`.\n\n**Test to write in `tests/clock.test.js`:** \"a new clock reads 0\". Create a clock, call `getTime` on it, and assert that the result equals 0."
+  },
+  {
+    "title": "Add the STEP_MS constant",
+    "epic": "Game clock",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** the game doesn't move continuously. The engine moves forward in small, equal **steps**, and each step is 100 milliseconds (a tenth of a second). We store that number once, with a name, so it never appears as a bare `100` scattered around the code. A named value like this is called a **constant**.\n\n**Why it matters:** later tickets (actions, drain, Wait) all measure time in steps. To try a different step size, you change this one line.\n\n### Steps\n1. Create `src/engine/constants.js`.\n2. Export a constant named `STEP_MS` with the value `100`. (Use `export const`.)\n3. In `tests/clock.test.js`, add an import for `STEP_MS` and write the test described below.\n4. Run `npm test`.\n\n### Watch out for\n- Constants are conventionally written in CAPITAL_LETTERS_WITH_UNDERSCORES. It is a habit rather than a rule, but it makes them easy to spot.\n- A plain `const` can't be imported. It needs `export`.",
+    "doneWhen": "`STEP_MS` can be imported from `src/engine/constants.js` and equals 100, and the test passes.",
+    "test": "**Test to write in `tests/clock.test.js`:** \"STEP_MS is 100\". Assert that `STEP_MS` equals 100. A second import line from a different file is fine at the top of the test file."
+  },
+  {
+    "title": "Add advance(clock, ms)",
+    "epic": "Game clock",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** moves the clock forward by a number of milliseconds. This is the only way game time ever changes.\n\n**\"In place\":** your function will change the clock object you pass in (add to its `timeMs`) instead of building a new one. It also returns the new time, as a convenience.\n\n### Steps\n1. In `src/engine/clock.js`, add and export a function `advance(clock, ms)`.\n2. Inside it, add `ms` to the clock's `timeMs`.\n3. Return the new `timeMs`.\n4. Add the test below to `tests/clock.test.js`, and add `advance` to the import at the top.\n5. Run `npm test`.\n\n### Watch out for\n- If you see \"advance is not defined\" in the test, it isn't in the import line yet.\n- Change the clock you were given. Don't create a new clock inside `advance`.\n- The next ticket adds checks for bad input. For now, assume `ms` is sensible.",
+    "doneWhen": "Advancing a new clock by 500 makes `getTime()` read 500, and advancing again by 250 reads 750.",
+    "test": "**Test to write in `tests/clock.test.js`:** \"advance adds time and the amounts add up\". Create a clock, advance it by 500, and assert `getTime` is 500. Advance by 250 more and assert `getTime` is 750."
+  },
+  {
+    "title": "Reject bad values in advance()",
+    "epic": "Game clock",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** makes `advance` refuse nonsense. If another part of the game ever passes it a negative number, text, or `NaN` (\"not a number\"), the clock should fail loudly rather than quietly becoming wrong. Time errors are very hard to track down later.\n\n**\"Throwing an error\":** in JavaScript, `throw new Error(\"message\")` stops the function immediately and reports a problem. A test can check that the error happens with `assert.throws`.\n\n### Steps\n1. At the top of `advance`, before it changes anything, add a check. `Number.isInteger(x)` is true only for whole numbers, and false for text like `\"5\"`, for `NaN`, for `Infinity`, and for decimals like `1.5`. So one condition covers most bad input.\n2. If the value is not a whole number, or is below 0, throw an error. Make the message say what was wrong and include the bad value, so future you can tell what happened.\n3. Write the test below and run `npm test`.\n\n### Watch out for\n- `0` is allowed. Advancing by nothing is harmless.\n- The check goes *before* the line that changes `timeMs`. Otherwise a bad value would already have damaged the clock before the error.\n- `assert.throws` wants a *function*, not the result of calling one. Wrap the call, like `() => advance(someClock, bad)`. If you write `assert.throws(advance(someClock, bad))`, the error happens too early and the test crashes.",
+    "doneWhen": "`advance` throws an error for -1, \"5\", NaN, Infinity, 1.5, undefined and null, and still accepts 0 and positive whole numbers.",
+    "test": "**Test to write in `tests/clock.test.js`:** \"advance rejects bad values\". Make a list of bad values: -1, \"5\", NaN, Infinity, 1.5, undefined, null. Loop over the list, and for each, assert that advancing a fresh clock by that value throws. After the loop, assert with `assert.doesNotThrow` that advancing a fresh clock by 0 is fine."
+  },
+  {
+    "title": "Add step(clock)",
+    "epic": "Game clock",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** adds a function that advances the clock by exactly one step (`STEP_MS`, which is 100 ms). This is the function your tests will use over and over to \"play\" the game without a browser: call `step` 50 times and five seconds of game time have passed.\n\n### Steps\n1. At the top of `src/engine/clock.js`, import `STEP_MS` from `./constants.js`. (The path starts with `./` because both files are in the same folder.)\n2. Add and export `step(clock)`. It should call your `advance` function with `STEP_MS` and return the result.\n3. Add `step` to the test file's imports, write the test below, and run `npm test`.\n\n### What you should see\nAll clock tests pass. That finishes the Game clock epic.\n\n### Watch out for\n- Reuse `advance` rather than adding 100 directly. That way the bad-value check and the constant each stay in one place.",
+    "doneWhen": "Calling `step()` ten times on a new clock makes it read 1000 ms.",
+    "test": "**Test to write in `tests/clock.test.js`:** \"ten steps is 1000 ms\". Create a clock, call `step` on it ten times in a loop, then assert that `getTime` returns 1000."
+  },
+  {
+    "title": "Create createRunState(needs) in state.js",
+    "epic": "Game state",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** builds the **run state**, the single object holding everything about the current loop: the clock, how much water you have, which action is running, the text log, and whether you are alive. When a loop ends, the whole object is thrown away and a new one is made. That is how \"everything resets each loop\" works.\n\n**What `needs` is:** a plain object that lists the survival needs and their maximums, for example one entry called `water` with a `max` of 100. The real needs data file comes in a later ticket, so your test will pass in a small made-up one. A new game starts with every resource full, so water starts at 100.\n\n### The fields the state returns\n- `clock`: a clock made by your `createClock()`.\n- `resources`: how much of each need you have. It has one entry per need, each starting at that need's `max`.\n- `current`: the running action, or `null` if none.\n- `partialProgress`: an empty object for now. It will hold saved progress of cancelled actions (used in the Actions epic).\n- `log`: an empty list for the player's text messages.\n- `status`: the text `\"running\"` for now. Later it becomes `\"dead\"` when you die.\n\n### Steps\n1. Create `src/engine/state.js` and import `createClock` from `./clock.js`.\n2. Write and export `createRunState(needs)`.\n3. Start with an empty `resources` object. Then loop over the needs and set each resource to its need's `max`. `Object.entries(needs)` gives you a list of `[id, need]` pairs that you can loop over with `for...of`.\n4. Return one object containing the six fields above.\n5. Create `tests/state.test.js`, write the test below, and run `npm test`.\n\n### Watch out for\n- Use `null` (not `undefined`) for \"no running action\". The next ticket explains why.",
+    "doneWhen": "`createRunState` given a need with a max of 100 returns a state with water at 100, a clock at 0, no running action, an empty log and status \"running\".",
+    "test": "**Test to write in `tests/state.test.js`:** \"a new state has the expected shape\". Define a small needs object with one entry, `water`, with `max` 100. Create a state from it, then assert that: water is 100, the clock's `timeMs` is 0, `current` is `null`, the log is an empty list (use `assert.deepEqual`, which compares contents), and `status` is \"running\"."
+  },
+  {
+    "title": "Prove the state is plain data",
+    "epic": "Game state",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds a test that guards a key rule of this project: **all game state is plain data**. That means only numbers, text, true/false, `null`, lists and simple objects. No functions, and nothing that points at the web page. If the rule holds, saving the game is easy: turn the state into text, store it, and turn it back later.\n\n**How the test works:** `JSON.stringify(state)` turns an object into text, and `JSON.parse(text)` turns text back into an object. If the state is plain data, the round trip gives back an identical object. If someone later puts a function in the state, the function disappears in the round trip and the test fails, warning you.\n\n### Steps\n1. Open `tests/state.test.js` and write the test below.\n2. Run `npm test`. It should pass straight away, because the state from the previous ticket is already plain data.\n3. Try it for real: temporarily add a function-valued field to the object `createRunState` returns, run the tests, and confirm the new test fails. Then remove it.\n\n### Watch out for\n- `JSON.stringify` silently drops values that are `undefined`, so a state containing one would come back different and fail the test. That is why \"no running action\" is `null`.\n- Use `assert.deepEqual` to compare the two objects. Plain `assert.equal` would say two separate-but-identical objects are different.",
+    "doneWhen": "A state sent through JSON.stringify and JSON.parse comes back identical, and putting a function in the state makes the test fail.",
+    "test": "**Test to write in `tests/state.test.js`:** \"the state is plain data\". Create a state, run it through `JSON.stringify` and then `JSON.parse`, and assert with `assert.deepEqual` that the result matches the original state."
+  },
+  {
+    "title": "Prove each new state is independent",
+    "epic": "Game state",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds a test that two states made at different times don't share anything. This matters when a new loop starts: it must begin from a clean state, with nothing left over from the old one.\n\n**The trap it catches:** if you ever create a list or object at the top of the file and reuse it in every state, all states would share it, so adding a message to one would show up in all of them. Creating the lists and objects *inside* the function avoids this.\n\n### Steps\n1. Open `tests/state.test.js` and write the test below.\n2. Run `npm test`. It should pass already if you created everything inside `createRunState`.\n3. If it fails, look for an object or list created outside the function and move it inside.\n\n### Watch out for\n- This ticket mostly locks in good behavior with a test. Passing on the first try is the normal result.",
+    "doneWhen": "Changing the water and the log in one state does not change a second state.",
+    "test": "**Test to write in `tests/state.test.js`:** \"two states do not share anything\". Create two states from the same needs. In the first, set water to 5 and add a text line to the log. Assert that the second state's water is still 100 and its log is still an empty list."
+  },
+  {
+    "title": "Document the state shape in docs/state.md",
+    "epic": "Game state",
+    "milestone": "M1: Vertical slice",
+    "labels": [],
+    "description": "**What this does:** writes a short reference for the run state, so in a month you can look up what each field means without reading code. It also gives later tickets one place to add the fields they introduce.\n\n### Steps\n1. Create `docs/state.md`.\n2. Add a heading \"Run state\" and a sentence saying it holds everything about the current loop and is rebuilt at the start of every loop.\n3. List every field from `createRunState` with a one-line description. Use the field list from the first ticket in this epic as a starting point: `clock`, `resources`, `current`, `partialProgress`, `log`, `status`.\n4. Under the list, write a short example of what a fresh state looks like, using water as the only need.\n5. Add a note that all state must stay plain data, mentioning the test that checks it.\n6. Commit it along with the code.\n\n### Watch out for\n- Keep the doc in sync as the state grows. Any ticket that adds a field should also add a line here.",
+    "doneWhen": "`docs/state.md` exists and its field list matches what `createRunState` actually returns."
+  },
+  {
+    "title": "Add the Drink water action data",
+    "epic": "Actions",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Data"
+    ],
+    "description": "**What this does:** defines the first action as **data**, not code. The project rule is that content lives in data files, so adding a new action later means adding an entry here, not writing new engine logic.\n\n**Why a `.js` file and not `.json`:** browsers can't import a `.json` file as simply as a `.js` file. A normal JavaScript file that exports a plain object works everywhere and is just as easy to edit.\n\n### The entry to create\nExport an object named `actions` with one entry whose key is `drink_water`. That entry has these fields:\n- `id`: `\"drink_water\"` (same as the key)\n- `name`: `\"Drink water\"` (what the player sees)\n- `durationSeconds`: `5` (game seconds)\n- `effects`: a list with one effect, which says: resource `\"water\"`, amount `30`. Each effect is a small object with a `resource` field and an `amount` field.\n\n### Steps\n1. Create `src/data/actions.js`.\n2. Export `actions` as described above.\n3. Create `tests/actions.test.js` and write the test below.\n4. Run `npm test`.\n\n### Watch out for\n- The key and the `id` field should match, because later code looks actions up by key.\n- Only plain values in this file. No functions.",
+    "doneWhen": "The Drink water entry has an id, name, 5 second duration and a +30 water effect, and the test confirms each field.",
+    "test": "**Test to write in `tests/actions.test.js`:** \"drink_water has every field\". Import `actions` from the data file. Assert that the entry's `id`, `name` and `durationSeconds` have the expected values, and that its `effects` list equals a list holding one effect object for 30 water (use `assert.deepEqual` for the list)."
+  },
+  {
+    "title": "Add startAction(state, defs, id)",
+    "epic": "Actions",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** starts an action. Starting means recording in the state which action is running and that it is 0% done.\n\n**What `defs` is:** short for \"definitions\". It bundles the game's data into one object with an `actions` part and a `needs` part. Passing one bundle keeps calls short, and the real needs data will drop into the same place later. In tests, build it from the `actions` data and a small needs object (water with a `max` of 100).\n\n**Progress is a fraction:** progress is a number from 0 (just started) to 1 (finished), not a count of seconds. If familiarity later changes how long an action takes, a half-finished action stays half finished.\n\n### Steps\n1. Create `src/engine/actions.js`.\n2. Add and export `startAction(state, defs, id)`.\n3. If `defs.actions[id]` doesn't exist, throw an error (unknown action).\n4. If `state.current` is not `null`, throw an error (something is already running; the queue comes later).\n5. Otherwise set `state.current` to an object with two fields: `actionId` (the id) and `progress` (0).\n6. Write the tests below in `tests/actions.test.js` and run `npm test`.\n\n### Watch out for\n- Checks first, change second. Don't touch `state.current` until both checks have passed.",
+    "doneWhen": "Starting drink_water sets the running action to drink_water at progress 0, and starting an unknown action, or a second action, throws an error.",
+    "test": "**Setup at the top of `tests/actions.test.js`:** import `createRunState` and `startAction`, and create a shared `defs` object from the `actions` data and a needs object with water at max 100.\n\n**Tests to write:**\n1. \"startAction sets the running action at progress 0\": create a state, start `drink_water`, and assert with `assert.deepEqual` that `state.current` has `actionId` \"drink_water\" and `progress` 0.\n2. \"startAction rejects unknown actions and double starts\": assert that starting an id like \"no_such_action\" throws. Then start `drink_water` and assert that starting it a second time throws."
+  },
+  {
+    "title": "Add stepAction(state, defs) to advance progress",
+    "epic": "Actions",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** moves the running action forward by one 100 ms step. If nothing is running, it does nothing.\n\n**The maths:** one step is `STEP_MS` (100) milliseconds. A 5 second action is 5000 ms long. So each step adds `STEP_MS` divided by (`durationSeconds` times 1000) to the progress. For Drink water that is `100 / 5000 = 0.02`, and fifty steps make 1.\n\n**Not finishing yet:** this ticket only moves progress forward and stops it from exceeding 1. The next ticket applies the effect when it finishes.\n\n### Steps\n1. In `src/engine/actions.js`, import `STEP_MS` from `./constants.js`.\n2. Add and export `stepAction(state, defs)`.\n3. If `state.current` is `null`, return straight away.\n4. Look up the action from `defs.actions` using `state.current.actionId`.\n5. Work out the increment and add it to `state.current.progress`.\n6. Don't let progress go above 1. `Math.min` is handy for this.\n7. Write the test below and run `npm test`.\n\n### Watch out for: decimals\nComputers store decimals like 0.02 with tiny rounding errors, so adding 0.02 fifty times may give 0.9999999999999999 or 1.0000000000000004 instead of exactly 1. **The `closeTo` helper:** decimals like 0.1 are stored with tiny rounding errors, so a result you expect to be 99 may really be 98.99999999999999. Never compare decimals with `assert.equal`. Write a small helper function `closeTo(a, b)` near the top of the test file that returns true when the two numbers differ by less than `1e-9` (0.000000001), and check results with `assert.ok(closeTo(actual, expected))`.",
+    "doneWhen": "After 25 steps of Drink water, progress is 0.5, and after 49 steps it is 0.98, with the action still running.",
+    "test": "**Test to write in `tests/actions.test.js`:** \"stepAction advances progress\". Add `stepAction` to your imports and write the `closeTo` helper. Create a state, start `drink_water`, and call `stepAction` 25 times. Assert that progress is close to 0.5. Step 24 more times (49 in total), assert that progress is close to 0.98, and assert that `state.current` is not `null`."
+  },
+  {
+    "title": "Finish the action: apply effects and clear it",
+    "epic": "Actions",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** when progress reaches 1, the action is **complete**. Three things must happen: each effect is applied (here +30 water), water is kept from going over its maximum, and `state.current` goes back to `null`, because nothing is running any more.\n\n**The decimal issue again:** because of rounding errors, progress might land at 0.99999999999 instead of exactly 1. So the check is \"progress is 1, give or take a tiny amount\": progress is at least `1 - 1e-9`. (`1e-9` is scientific notation for 0.000000001.) With that, Drink water finishes on exactly step 50, not step 51.\n\n### Steps\n1. In `src/engine/actions.js`, write a helper `finishAction(state, defs)`. It doesn't need to be exported. It should:\n   - look up the running action,\n   - loop over the action's `effects`; for each effect, add its `amount` to `state.resources` for that effect's `resource`,\n   - cap the result using `defs.needs[...]`'s `max` (use `Math.min`),\n   - set `state.current` to `null`.\n2. At the end of `stepAction`, if progress is at least `1 - 1e-9`, call `finishAction`.\n3. Write the tests below and run `npm test`.\n\n### What you should see\nWater goes from 40 to 70 after 50 steps, and from 90 to 100 (not 120) when it would go past the maximum.\n\n### Watch out for\n- Work out the cap and the new amount *before* setting `state.current` to `null`. After that, you can no longer look up which action it was.\n- Your earlier test (49 steps = 0.98, still running) should still pass, because completion happens on step 50.",
+    "doneWhen": "Drink water finishes on exactly step 50, adds 30 water (40 becomes 70), caps at 100 (90 becomes 100), and leaves no running action.",
+    "test": "**Tests to write in `tests/actions.test.js`:**\n1. \"the action completes on step 50 and restores water\": create a state, set water to 40, start `drink_water`, and step 49 times. Assert that `state.current` is not `null` and water is still 40. Step once more, then assert that `state.current` is `null` and water is 70.\n2. \"water never goes above the maximum\": set water to 90, start `drink_water`, step 50 times, and assert that water is exactly 100."
+  },
+  {
+    "title": "Add cancelAction and resume partial progress",
+    "epic": "Actions",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** lets the player cancel a running action without losing the work done so far. If you cancel Drink water at 50% and start it again, it picks up at 50%. This is one of the project's decided rules. (Partial progress is cleared when a loop ends. That comes with the loop reset epic.)\n\n**Where the progress is kept:** in `state.partialProgress`, an object from action id to saved progress, like drink_water mapped to 0.5. The field already exists from the state ticket.\n\n### Steps\n1. In `src/engine/actions.js`, add and export `cancelAction(state)`.\n2. If nothing is running, do nothing.\n3. Otherwise store the running action's progress in `state.partialProgress` under its action id, then set `state.current` to `null`.\n4. Change `startAction` so it begins from saved progress when there is some. For the starting progress, use the saved value if it exists, otherwise 0. The `??` operator means \"use the right side if the left side is missing\".\n5. In `startAction`, after using the saved progress, remove it from `state.partialProgress` with the `delete` keyword.\n6. Write the test below and run `npm test`. Your older `startAction` test should still pass, because a fresh state has no saved progress.\n\n### What you should see\nEverything passes. That finishes the first batch of M1 tickets: a clock, a state and a working Drink water action, all verified without a browser.\n\n### Watch out for\n- Cancelling must not apply the effect. Only a true completion does that.\n- Don't forget the `delete` in step 5, or an old saved value could be reused by mistake later.",
+    "doneWhen": "Cancelling Drink water at 50% clears the running action and saves 0.5; starting it again resumes at 0.5 and clears the saved value.",
+    "test": "**Test to write in `tests/actions.test.js`:** \"cancel keeps progress and starting again resumes it\". Add `cancelAction` to your imports. Create a state, start `drink_water`, step 25 times, and cancel. Assert that `state.current` is `null` and the saved progress for `drink_water` is close to 0.5. Start `drink_water` again and assert that its progress is close to 0.5, and that the saved entry is now gone (it reads as `undefined`)."
+  }
+]

@@ -1,0 +1,166 @@
+[
+  {
+    "title": "Add the water need as data (needs.js)",
+    "epic": "Resource drain",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Data"
+    ],
+    "description": "**What this does:** defines water as a **need**, as data. A need is something that drains over time and kills you if it reaches zero. The project rule is that content lives in data files, so adding food or air later means adding another entry here, not new engine code.\n\n### The entry to create\nExport an object named `needs` with one entry, `water`, with these fields:\n- `id`: `\"water\"`\n- `name`: `\"Water\"` (what the player sees)\n- `max`: `100` (the most you can have; water also *starts* at its max)\n- `drainPerSecond`: `1` (so a full tank empties in 100 seconds, deliberately fast so you can test dying in under two minutes; the real numbers get tuned later)\n- `warningThreshold`: `25` (when water falls to this, the game will auto-pause and warn the player, in a later ticket)\n- `deathMessage`: `\"You collapsed from thirst.\"` (shown when it reaches zero, used in the loop end epic)\n\n**Why there is no \"what restores it\" field:** an action already says what it restores in its own `effects`, so repeating it here would mean two places to keep in sync.\n\n### Steps\n1. Create `src/data/needs.js` and export `needs` as described.\n2. Create `tests/needs.test.js` and write the test below.\n3. Run `npm test`.\n\n### Watch out for\n- This is the shape that `createRunState` from the Game state epic expects, so you can now call it with the real data.\n- Only plain values in this file, no functions.",
+    "doneWhen": "`needs.js` exports a water need with the six fields above, and the test confirms each value.",
+    "test": "**Test to write in `tests/needs.test.js`:** \"the water need has every field\". Import `needs` and assert that water's `id`, `max`, `drainPerSecond`, `warningThreshold` and `deathMessage` have the values listed above."
+  },
+  {
+    "title": "Add drainResources(state, defs)",
+    "epic": "Resource drain",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** takes one step's worth of every need away from the matching resource. For water at 1 per second, one 100 ms step removes 0.1.\n\n**The maths:** the amount per step is `drainPerSecond` times `STEP_MS`, divided by 1000. A step is `STEP_MS` milliseconds, and dividing by 1000 turns that into seconds. For water: 1 x 100 / 1000 = 0.1.\n\n**Two safety rules**\n1. A resource never goes below 0.\n2. Tiny leftovers count as zero. Because of decimal rounding, draining 0.1 a thousand times might leave 0.00000000000014 instead of exactly 0. If we left that, the player wouldn't die until one step later. So if the new value is smaller than `1e-9` (0.000000001), store exactly `0` instead.\n\n### Steps\n1. Create `src/engine/drain.js` and import `STEP_MS` from `./constants.js`.\n2. Add and export `drainResources(state, defs)`. It reads the needs from `defs.needs`, so tests pass an object with a `needs` part.\n3. Loop over every need with `Object.entries(defs.needs)`. For each one, work out the amount, subtract it from the matching entry in `state.resources`, apply the two safety rules, and store the result.\n4. Create `tests/drain.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- Use the `closeTo` check in tests, as described below, because 99 might really be 98.99999999999999.",
+    "doneWhen": "Ten steps of drain take water from 100 to 99, and water never goes below 0 or leaves a tiny leftover.",
+    "test": "**Setup at the top of `tests/drain.test.js`:** import `needs`, `createRunState` and `drainResources`, create a `defs` object with a `needs` part, and add the `closeTo` helper. **The `closeTo` helper:** decimals like 0.1 are stored with tiny rounding errors, so a result you expect to be 99 may really be 98.99999999999999. Never compare decimals with `assert.equal`. Write a small helper function `closeTo(a, b)` near the top of the test file that returns true when the two numbers differ by less than `1e-9` (0.000000001), and check results with `assert.ok(closeTo(actual, expected))`.\n\n**Tests to write:**\n1. \"ten steps of drain remove one water\": create a state from `needs`, call `drainResources` ten times, and assert that water is close to 99.\n2. \"drain never goes below zero\": set water to 0.05, drain once, and assert that water is exactly 0.\n3. \"tiny leftovers snap to exactly zero\": set water to 0.1 plus a tiny amount (`1e-12`), drain once, and assert that water is exactly 0."
+  },
+  {
+    "title": "Add stepGame(state, defs), the one step function",
+    "epic": "Resource drain",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** creates the single function that moves the *whole game* forward by one 100 ms step. From now on, the screen and your tests only ever call `stepGame`. They never call the clock, the action or the drain separately. That keeps the order of events in one place.\n\n**What happens in one step, in order**\n1. If the game is over (`state.status` is not `\"running\"`), do nothing at all.\n2. Move the clock forward one step.\n3. Advance the running action (it may finish this step and apply its effect).\n4. Drain the resources.\n\nThe order matters a little: if Drink water finishes on this step, you get the +30 first and are drained afterwards.\n\n**Why status is checked now:** later, dying sets the status to `\"dead\"`. Checking it now means a dead game can never move, and you won't have to edit this function again later.\n\n### Steps\n1. Create `src/engine/game.js`.\n2. Import `step` from `./clock.js`, `stepAction` from `./actions.js` and `drainResources` from `./drain.js`.\n3. Add and export `stepGame(state, defs)` following the order above. `defs` holds both the `actions` and the `needs`.\n4. Create `tests/step-game.test.js`, write the tests below, and run `npm test`.\n\n### What you should see\nA game with 40 water that drinks for 50 steps ends with 65 water: it gained 30 and lost 50 steps x 0.1 = 5 to drain.\n\n### Watch out for\n- The clock lives at `state.clock`, so step *that* object, not `state` itself.",
+    "doneWhen": "Fifty steps of drinking from 40 water leaves 5000 ms on the clock, no running action and about 65 water, and a game whose status is not running never moves.",
+    "test": "**Setup at the top of `tests/step-game.test.js`:** import the `actions` and `needs` data, `createRunState`, `startAction` and `stepGame`; create a `defs` object with both parts; and add the `closeTo` helper (see the drain ticket for what it is).\n\n**Tests to write:**\n1. \"stepGame moves the clock, the action and the drain together\": create a state, set water to 40, start `drink_water`, and call `stepGame` 50 times. Assert that the clock reads 5000, `state.current` is `null`, and water is close to 65.\n2. \"stepGame does nothing unless the status is running\": create a state and set its status to \"dead\". Call `stepGame` ten times, then assert that the clock is still 0 and water is still 100."
+  },
+  {
+    "title": "Add the paused flag",
+    "epic": "Resource drain",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** adds a true/false value to the state that means \"the game is paused\". While it is `true`, `stepGame` does nothing, so no time passes. This is the engine's side of pausing. The spacebar and the \"Paused\" label come in the Input and Basic UI epics. The same flag is what the low-water warning will switch on in the next ticket.\n\n### Steps\n1. In `src/engine/state.js`, add a `paused` field set to `false` to the object `createRunState` returns, next to `status`.\n2. In `src/engine/game.js`, add a second early return at the top of `stepGame`: if `state.paused` is true, return.\n3. Write the test below in `tests/step-game.test.js`.\n4. Run `npm test`. Your earlier state tests should still pass, including the \"plain data\" test, because `false` survives a JSON round trip.\n\n### Watch out for\n- Pausing is separate from dying. `status` says whether the loop is over, and `paused` says whether it is temporarily stopped. Keep them as two fields.\n- The last ticket in the Text log epic updates `docs/state.md` with the new fields.",
+    "doneWhen": "A paused state does not change the clock or the water however many times `stepGame` is called, and one step after unpausing moves the clock by 100.",
+    "test": "**Test to write in `tests/step-game.test.js`:** \"a paused game does not move\". Create a state and set `paused` to true. Call `stepGame` ten times and assert that the clock is 0 and water is 100. Set `paused` back to false, call `stepGame` once, and assert that the clock is now 100."
+  },
+  {
+    "title": "Add the low-resource warning that auto-pauses",
+    "epic": "Resource drain",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** when a need falls to its `warningThreshold`, the game **pauses itself**, so the player can't die from an unwatched queue. This is a decided rule: dying should come from decisions, not from an unwatched queue.\n\n**It must fire only once per drop.** Water stays below 25 for a long time, and if we paused every step the player could never resume. The state remembers which needs have already warned, in a new field `state.warned` that looks like \"water: true\".\n- Falls to the threshold and hasn't warned yet: pause, and remember it.\n- Still low and already warned: do nothing, so the player can unpause and carry on.\n- Climbs back above the threshold (for example after drinking): forget the warning, so it can fire again next time.\n\n### Steps\n1. In `src/engine/state.js`, add a `warned` field (an empty object) to what `createRunState` returns.\n2. Create `src/engine/warnings.js` with and export `checkWarnings(state, defs)`. Loop over `Object.entries(defs.needs)`.\n3. For each need, work out whether it is low: the resource is less than or equal to the need's `warningThreshold` plus `1e-9` (the tiny allowance absorbs decimal rounding, as before).\n4. If it is low and has not warned yet: record the warning in `state.warned` and set `state.paused` to true.\n5. Otherwise, if it is not low: set its `state.warned` entry back to false.\n6. In `src/engine/game.js`, call `checkWarnings` as the last thing `stepGame` does.\n7. Create `tests/warnings.test.js`, write the tests below, and run `npm test`.\n\n### What you should see\nStarting from full water and doing nothing, the game pauses after exactly 750 steps (75 water at 0.1 per step), with water at 25.\n\n### Watch out for\n- A `while` loop in a test can run forever if something is wrong. Add a step limit to the loop condition (for example stop at 2000 steps) as a safety net.\n- Logging a warning message comes in the Text log epic.",
+    "doneWhen": "Starting from 100 water and doing nothing, the game pauses on exactly step 750 with water at 25, does not re-pause after resuming, and re-arms once water is back above 25.",
+    "test": "**Setup at the top of `tests/warnings.test.js`:** import the `actions` and `needs` data, `createRunState` and `stepGame`; create a `defs` object; and add the `closeTo` helper.\n\n**Tests to write:**\n1. \"the game pauses once when water reaches the warning threshold\": create a state and call `stepGame` in a loop, counting steps, until `state.paused` is true (with a 2000-step safety limit). Assert that the count is exactly 750, `paused` is true, water is close to 25, and `warned` for water is true.\n2. \"after resuming it does not pause again straight away\": run until paused, set `paused` back to false, step five more times, and assert that `paused` is still false.\n3. \"water going back above the threshold re-arms the warning\": create a state, set `warned` for water to true and water to 60, call `stepGame` once, and assert that `warned` for water is now false."
+  },
+  {
+    "title": "Add the Wait ramp data (wait.js)",
+    "epic": "Wait",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Data"
+    ],
+    "description": "**What this does:** defines how Wait speeds up, as data. Wait is a special action: it is open-ended, and the longer it runs, the faster game time passes. That lets the player skip long dull stretches. The speed-up is a table, so you can tune it without touching code.\n\n**How to read the table:** each row says \"after this many seconds of waiting, run at this many times normal speed\". The last row is the maximum.\n\n| afterSeconds | scale |\n|---|---|\n| 0 | 1 |\n| 5 | 2 |\n| 15 | 5 |\n| 30 | 10 |\n\n**Note on speed:** the engine step stays 100 ms. Speeding up means the screen runs *more steps per frame*. That is built in the Basic UI epic. This epic only decides *what the speed should be*.\n\n### Steps\n1. Create `src/data/wait.js`.\n2. Export an object named `wait` with a `ramp` list. Each row is a small object with `afterSeconds` and `scale` fields, holding the values from the table.\n3. Create `tests/wait.test.js` and write the test below.\n4. Run `npm test`.\n\n### Watch out for\n- The rows must be in order, with `afterSeconds` increasing. The test checks this so a typo is caught early.\n- The first row must be 0 seconds at scale 1, so any wait starts at normal speed.",
+    "doneWhen": "`wait.js` exports a ramp that starts at normal speed, with rows in order and speeds that never go down, and the test confirms it.",
+    "test": "**Test to write in `tests/wait.test.js`:** \"the wait ramp starts at normal speed and only speeds up\". Import `wait`. Assert that the first row has `afterSeconds` 0 and `scale` 1. Then loop over the remaining rows and assert that each row's `afterSeconds` is greater than the previous row's, and each row's `scale` is greater than or equal to the previous row's."
+  },
+  {
+    "title": "Add startWait and cancelWait",
+    "epic": "Wait",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** adds the ability to start and stop Wait. While waiting, the state holds a `wait` field with an `elapsedMs` counter, which counts how long you have been waiting (in game time). When not waiting, `state.wait` is `null`.\n\n**Wait and actions don't overlap (for now).** In this slice only one thing runs at a time: either an action or Wait. Starting one while the other is running is an error. The full queue, where Wait can sit among other actions, arrives in M2. The decided rule that \"Wait's speed-up resets when another action completes\" gets wired up then. For now every new Wait starts at normal speed, because `elapsedMs` starts at 0.\n\n### Steps\n1. In `src/engine/state.js`, add a `wait` field set to `null` to what `createRunState` returns.\n2. Create `src/engine/wait.js`.\n3. Add and export `startWait(state)`: throw if `state.current` is set, throw if `state.wait` is already set, then set `state.wait` to an object with `elapsedMs` 0.\n4. Add and export `cancelWait(state)`: set `state.wait` back to `null`.\n5. In `src/engine/actions.js`, add one more check inside `startAction` next to the others: if `state.wait` is set, throw an error saying to cancel waiting first.\n6. Write the tests below in `tests/wait.test.js` and run `npm test`.\n\n### Watch out for\n- Do the checks before changing `state.wait`.\n- Your older `startAction` tests should still pass, because a fresh state has `wait` set to `null`.",
+    "doneWhen": "A new state has `wait` set to null; `startWait` sets it to an object with `elapsedMs` 0 and `cancelWait` clears it; starting an action while waiting, or waiting while acting or already waiting, throws an error.",
+    "test": "**Setup at the top of `tests/wait.test.js`** (alongside the import of `wait` from the last ticket): import the `actions` and `needs` data, `createRunState`, `startAction`, `startWait` and `cancelWait`; create a `defs` object with `actions`, `needs` and `wait`; and add the `closeTo` helper.\n\n**Tests to write:**\n1. \"startWait and cancelWait\": a new state has `wait` null. After `startWait`, `state.wait` deep-equals an object with `elapsedMs` 0. After `cancelWait`, it is `null` again.\n2. \"waiting and acting cannot overlap\": in one state, start `drink_water` and assert that `startWait` throws. In a second state, start waiting and assert that both a second `startWait` and `startAction` throw."
+  },
+  {
+    "title": "Add getTimeScale(state, defs)",
+    "epic": "Wait",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** answers \"how many times faster than normal should the game run right now?\" The answer is 1 when you aren't waiting, and otherwise comes from the ramp table, based on how long you have been waiting. Later, the screen uses this number to decide how many steps to run per frame.\n\n**How to find the row:** convert `elapsedMs` to seconds, then walk through the ramp rows in order and remember the scale of the last row whose `afterSeconds` is less than or equal to that. 4.999 seconds is still in the first row (scale 1), exactly 5 seconds is the second row (scale 2), and 600 seconds is the last row (scale 10), which acts as the cap.\n\n### Steps\n1. In `src/engine/wait.js`, add and export `getTimeScale(state, defs)`. It reads the ramp from the `wait` part of `defs`.\n2. If `state.wait` is `null`, return 1.\n3. Work out the seconds waited (`elapsedMs` divided by 1000).\n4. Start with a scale of 1, loop through the ramp rows, and whenever the seconds waited has reached a row's `afterSeconds`, take that row's `scale`. Return the final value.\n5. Add `getTimeScale` to the imports in the test file, write the test below, and run `npm test`.\n\n### Watch out for\n- The boundary matters: exactly 5000 ms is already 2x, but 4999 ms is still 1x. The test checks both.",
+    "doneWhen": "Not waiting gives 1; waiting for 0 ms and 4999 ms gives 1; 5000 ms gives 2; 15000 ms gives 5; 30000 ms and 600000 ms give 10.",
+    "test": "**Test to write in `tests/wait.test.js`:** \"getTimeScale follows the ramp\". Create a state and assert that `getTimeScale` is 1 while not waiting. Start waiting, then loop over a list of pairs of elapsed time and expected scale: (0, 1), (4999, 1), (5000, 2), (15000, 5), (30000, 10), (600000, 10). For each pair, set `state.wait.elapsedMs` directly to the elapsed time and assert that `getTimeScale` returns the expected scale."
+  },
+  {
+    "title": "Make stepGame advance the wait timer",
+    "epic": "Wait",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** while you are waiting, each game step adds 100 ms to `state.wait.elapsedMs`. That is what makes the speed-up ramp climb. Water keeps draining while you wait, because time is passing.\n\n### Steps\n1. In `src/engine/wait.js`, add and export `stepWait(state)`. If `state.wait` is `null`, return. Otherwise add `STEP_MS` to `state.wait.elapsedMs`. (Import `STEP_MS` from `./constants.js`.)\n2. In `src/engine/game.js`, import `stepWait` and call it inside `stepGame`, right after the action step and before the drain.\n3. Write the test below in `tests/wait.test.js`. You'll need `stepGame` in your imports.\n4. Run `npm test`.\n\n### What you should see\nAfter 60 steps of waiting (6 game seconds) the timer reads 6000, the scale is 2, and water is 94.\n\n### Watch out for\n- `stepGame` is the only place that should call `stepWait`. Tests drive it through `stepGame`.\n- Don't scale or skip steps here. Speeding up is the screen's job: it will call `stepGame` more times per frame.",
+    "doneWhen": "After 60 steps of waiting, the wait timer is 6000, the time scale is 2 and water is about 94.",
+    "test": "**Test to write in `tests/wait.test.js`:** \"waiting advances the wait timer and water keeps draining\". Create a state, start waiting, and call `stepGame` 60 times. Assert that `state.wait.elapsedMs` is 6000, that `getTimeScale` returns 2, and that water is close to 94."
+  },
+  {
+    "title": "End Wait when a warning fires",
+    "epic": "Wait",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** a decided rule says Wait runs until the player cancels it **or something interrupts it**, such as a low-resource warning. This ticket makes the warning interrupt Wait: it ends the wait and pauses the game. Without it, a player could wait at 10x speed straight past the warning and die.\n\n### Steps\n1. In `src/engine/warnings.js`, import `cancelWait` from `./wait.js`.\n2. In `checkWarnings`, in the branch that fires the warning (where you set `paused` to true), also call `cancelWait`.\n3. Write the test below in `tests/wait.test.js` and run `npm test`.\n\n### Watch out for\n- Calling `cancelWait` when you aren't waiting is harmless.\n- Check that the earlier warning tests still pass.",
+    "doneWhen": "Waiting from full water ends the wait and pauses the game when water reaches 25.",
+    "test": "**Test to write in `tests/wait.test.js`:** \"a warning ends the wait and pauses the game\". Create a state, start waiting, and call `stepGame` in a loop until `paused` is true. Assert that `state.wait` is `null` and `paused` is true."
+  },
+  {
+    "title": "Add addLog(state, text)",
+    "epic": "Text log",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** the game talks to the player through a scrolling list of messages. This ticket adds the function the engine uses to write one. Each entry stores **when** it happened (game time) and the **text**.\n\n**Why the engine writes it:** the engine just records messages in `state.log`, as plain data. Showing them on screen is the UI's job later. That keeps the engine testable without a browser.\n\n### Steps\n1. Create `src/engine/log.js`.\n2. Add and export `addLog(state, text)`. It adds one entry to the end of `state.log`: an object with `timeMs` (the clock's current time) and `text`.\n3. Create `tests/log.test.js`, write the test below, and run `npm test`.\n\n### Watch out for\n- `state.log` already exists from the Game state epic and starts as an empty list.\n- The game time lives at `state.clock.timeMs`.",
+    "doneWhen": "After setting the clock to 3000 and logging \"Hello\", the log holds one entry with time 3000 and text \"Hello\".",
+    "test": "**Test to write in `tests/log.test.js`:** \"addLog records the game time and the text\". Create a state, set `state.clock.timeMs` to 3000, call `addLog` with \"Hello\", and assert with `assert.deepEqual` that the log holds exactly one entry with `timeMs` 3000 and `text` \"Hello\"."
+  },
+  {
+    "title": "Keep the log to the newest 200 entries",
+    "epic": "Text log",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine"
+    ],
+    "description": "**What this does:** stops the log growing forever. A long session could write thousands of lines, and since the log is saved with the game, that would slow saving and the page. We keep only the newest 200.\n\n**Where the number lives:** as a named constant, `MAX_LOG_ENTRIES`, in `src/engine/constants.js`, so it is easy to change.\n\n### Steps\n1. In `src/engine/constants.js`, add and export `MAX_LOG_ENTRIES` with the value 200.\n2. In `src/engine/log.js`, import it. At the end of `addLog`, remove the oldest entries while the list is longer than the limit. `state.log.shift()` removes the first (oldest) item, and a `while` loop is a natural fit.\n3. Write the test below in `tests/log.test.js` and run `npm test`.\n\n### Watch out for\n- The newest entries stay at the end of the list, so the oldest is at position 0.",
+    "doneWhen": "After adding 250 entries, the log holds exactly 200 and the first one is \"line 50\".",
+    "test": "**Test to write in `tests/log.test.js`:** \"the log keeps only the newest entries\". Import `MAX_LOG_ENTRIES`. Create a state and add the constant plus 50 entries, with the text \"line 0\", \"line 1\", and so on. Assert that the log length equals the constant, and that the first entry's text is \"line 50\"."
+  },
+  {
+    "title": "Log a line when Drink water finishes",
+    "epic": "Text log",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Data"
+    ],
+    "description": "**What this does:** when an action completes, the player should read what happened. The text belongs in the **data file**, not the code, so you can change wording without touching the engine. This is also where text will later change with familiarity.\n\n### Steps\n1. In `src/data/actions.js`, add a `completeText` field to `drink_water`: a sentence describing the player drinking. Write whatever wording you like.\n2. In `src/engine/actions.js`, import `addLog` from `./log.js`.\n3. In `finishAction`, after applying the effects and before clearing `state.current`, add the action's `completeText` to the log, but only if the action has one.\n4. Write the test below in `tests/log.test.js` and run `npm test`.\n\n### Watch out for\n- Earlier tests should still pass. They don't check the log, and an action without `completeText` simply logs nothing.\n- In the test, read the expected text from the data (`actions.drink_water.completeText`) instead of copying the sentence. Then changing the wording never breaks the test.",
+    "doneWhen": "Finishing Drink water adds exactly one log entry whose text is the action's `completeText`.",
+    "test": "**Setup in `tests/log.test.js`:** import the `actions` data, `startAction` and `stepGame`, and create a `defs` object with `actions` and `needs`.\n\n**Test to write:** \"finishing Drink water adds its log line\". Create a state, start `drink_water`, and call `stepGame` 50 times. Assert that the log has exactly one entry and that its text equals `actions.drink_water.completeText`."
+  },
+  {
+    "title": "Log the low-water warning",
+    "epic": "Text log",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Data"
+    ],
+    "description": "**What this does:** when the game auto-pauses at the warning threshold, it should also tell the player why. The message is data again: a `warningText` field on the need.\n\n### Steps\n1. In `src/data/needs.js`, add a `warningText` field to `water`: a sentence telling the player they are getting thirsty. Write your own wording.\n2. In `src/engine/warnings.js`, import `addLog` from `./log.js`.\n3. In the branch of `checkWarnings` that fires the warning, add the need's `warningText` to the log if the need has one.\n4. Write the test below in `tests/log.test.js` and run `npm test`.\n\n### Watch out for\n- It should appear once per warning, not every step. It will, because that branch only runs when the need's `warned` entry flips from false to true.\n- Read the text from `needs.water.warningText` in the test rather than copying it.",
+    "doneWhen": "Running from full water until the game pauses adds the warning text to the log exactly once.",
+    "test": "**Test to write in `tests/log.test.js`:** \"the warning adds the need's warning text once\". Create a state and call `stepGame` in a loop until `paused` is true. Use the list's `filter` method to collect the log entries whose text equals `needs.water.warningText`, and assert that exactly one was found."
+  },
+  {
+    "title": "Document the new state fields and data files",
+    "epic": "Text log",
+    "milestone": "M1: Vertical slice",
+    "labels": [],
+    "description": "**What this does:** brings your docs up to date with what batches one and two have added, so you can look things up later instead of reading code. Keep it short and factual.\n\n### Steps\n1. Open `docs/state.md` and add lines for the new fields:\n   - `paused`: true while the game is paused. `stepGame` does nothing when it is true.\n   - `warned`: which needs have already shown their low warning.\n   - `wait`: `null`, or an object with `elapsedMs` while waiting.\n   - Update the `log` line to say each entry has `timeMs` and `text`, and that the log is capped at 200 entries.\n2. Create `docs/data-files.md` listing each data file and what each field means:\n   - `src/data/actions.js`: `id`, `name`, `durationSeconds`, `effects`, `completeText`.\n   - `src/data/needs.js`: `id`, `name`, `max`, `drainPerSecond`, `warningThreshold`, `warningText`, `deathMessage`.\n   - `src/data/wait.js`: `ramp` rows of `afterSeconds` and `scale`.\n3. Add one sentence saying that content changes happen in these files, not in engine code.\n4. Commit the docs along with the code.\n\n### Watch out for\n- Check each field name against the real files. A doc that disagrees with the code is worse than no doc.",
+    "doneWhen": "`docs/state.md` lists every field `createRunState` returns, and `docs/data-files.md` lists every field in the three data files."
+  }
+]
