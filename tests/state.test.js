@@ -19,3 +19,14 @@ test("State is plain data with no functions", () => {
     var parsedStrungState = JSON.parse(strungState)
     assert.deepEqual(testState,parsedStrungState)
 })
+
+test("State is independent of other states", () => {
+    var testState1 = createRunState(needs);
+    var testState2 = createRunState(needs);
+    testState2.resources.water = 5;
+    testState2.log.push("NewLogTest")
+    assert.equal(testState1.resources.water,100)
+    assert.equal(testState2.resources.water,5)
+    assert.deepEqual(testState1.log,[])
+    assert.deepEqual(testState2.log,["NewLogTest"])
+})
