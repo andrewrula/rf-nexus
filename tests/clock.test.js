@@ -23,3 +23,16 @@ test("Checks advancing a clock", () => {
     advance(testClock, 250)
         assert.equal(getTime(testClock),750)
 } )
+
+test("Screens bad values from advance()"), () => {
+    var testClock = createClock()
+    assert.throws(advance(testClock, -5))
+    assert.throws(advance(testClock, Infinity))
+    assert.throws(advance(testClock, NaN))
+    assert.throws(advance(testClock, "Seventeen"))
+    assert.throws(advance(testClock, "5"))
+    advance(testClock,0)
+    assert.equal(getTime(testClock),0)
+    advance(testClock,5)
+    assert.equal(getTime(testClock),5)
+}
