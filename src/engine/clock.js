@@ -1,13 +1,7 @@
 import { STEP_MS } from "./constants.js"
 
-class clock {
-    constructor(){
-        this.timeMs = 0
-    }
-}
-
 export function createClock() {
-    return new clock()
+    return { timeMs:0 }
 } 
 
 export function getTime(clock){

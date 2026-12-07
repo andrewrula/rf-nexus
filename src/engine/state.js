@@ -3,7 +3,8 @@ import{ needs } from "../data/needs.js"
 
 class state {
     constructor(){
-        this.clock = createClock()
+        const newClock = createClock()
+        this.clock = newClock
         this.resources = {}
         this.current = null
         this.partialProgress = {}
@@ -17,7 +18,12 @@ export function createRunState(needs){
     for(const[id,max] of Object.entries(needs)) {
         resources[id] = needs[id].max
     };
-    const newState = new state
-    newState.resources = resources;
-    return newState
+    return {        
+        clock : createClock(),
+        resources : resources,
+        current : null,
+        partialProgress : {},
+        log : [],
+        status : "running"
+    }
 }  

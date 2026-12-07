@@ -19,10 +19,11 @@ test("Checks that STEP_MS is 100", () => {
 test("Checks advancing a clock", () => {
     var testClock = createClock()
     advance(testClock, 500)
-    var testClockTime = getTime(testClock)    
-    assert.equal(getTime(testClock),500)
+    var testClockTime = getTime(testClock)
+    assert.equal(testClockTime,500)
     advance(testClock, 250)
-        assert.equal(getTime(testClock),750)
+    var testClockTime = getTime(testClock)
+    assert.equal(testClockTime,750)
 } )
 
 test("Check negative number advance", () => {
