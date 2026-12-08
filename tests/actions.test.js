@@ -18,7 +18,7 @@ test("Tests starting an action", () => {
     assert.deepEqual(testState.current, {actionId:"drink_water", progress:0})
 })
 
-test("Tests starting a second action", () => {
+test("Tests starting a second action, which should fail", () => {
     var testState = createRunState(defs.needs)
     startAction(testState, defs, "drink_water")
     assert.throws(() => startAction(testState, defs, "drink_water"))
