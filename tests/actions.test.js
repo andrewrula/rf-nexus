@@ -9,8 +9,7 @@ test("Ensures Drink Water is well formed", () => {
     assert.equal(actions.drink_water.id,"drink_water")
     assert.equal(actions.drink_water.name,"Drink Water")
     assert.equal(actions.drink_water.durationSeconds,5)
-    assert.deepEqual(actions.drink_water.effects,{resource:"water",amount:30})
-        
+    assert.deepEqual(actions.drink_water.effects,{resource:"water",amount:30})      
 })
 
 test("Tests starting an action", () => {
@@ -19,7 +18,14 @@ test("Tests starting an action", () => {
     assert.deepEqual(testState.current, {actionId:"drink_water", progress:0})
 })
 
+test("Tests starting a second action", () => {
+    var testState = createRunState(defs.needs)
+    startAction(testState, defs, "drink_water")
+    assert.throws(() => startAction(testState, defs, "drink_water"))
+})
+
 test("Tests starting an invalid action", () => {
     var testState = createRunState(defs.needs)
     assert.throws(() => startAction(testState, defs, "do_something_fake"))
 })
+
