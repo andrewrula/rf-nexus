@@ -1,5 +1,6 @@
 import { createRunState } from "./state.js";
 import { defs } from "../data/defs.js";
+import { STEP_MS } from "./constants.js";
 
 export function startAction(state, defs, id){
     if (defs.actions[id] == null){
@@ -12,4 +13,22 @@ export function startAction(state, defs, id){
     actionId: id,
     progress: 0
    }
+}
+
+export function stepAction(state,defs){
+    if (state.current == null){
+        return
+    }
+    var currentAction = state.current.actionId
+//    console.log("Current Action is " & currentAction)
+    var currentProgress = state.current.progress
+//    console.log("Current progress is" & currentProgress)
+    var durationSeconds =  defs.actions[currentAction].durationSeconds
+//    console.log("Duration Seconds is " & durationSeconds)
+    var increment = STEP_MS / (durationSeconds* 1000)
+//    console.log("increment is  " & increment)
+    currentProgress += increment
+    currentProgress = Math.min(currentProgress, 1)
+    state.current.progress = currentProgress
+//    console.log("New Current Progress is" & currentProgress) 
 }

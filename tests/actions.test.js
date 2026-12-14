@@ -4,6 +4,14 @@ import { actions } from "../src/data/actions.js";
 import { createRunState } from "../src/engine/state.js";
 import {defs} from "../src/data/defs.js"
 import { startAction } from "../src/engine/actions.js";
+import { stepAction } from "../src/engine/actions.js";
+
+function closeTo(a,b){
+    if (Math.abs(a-b) < 0.000000001){
+        return true
+    }
+    else return false
+}
 
 test("Ensures Drink Water is well formed", () => {
     assert.equal(actions.drink_water.id,"drink_water")
@@ -29,3 +37,16 @@ test("Tests starting an invalid action", () => {
     assert.throws(() => startAction(testState, defs, "do_something_fake"))
 })
 
+test("stepAction advances progress", () => {
+    var testState = createRunState(defs.needs)
+    startAction(testState, defs, "drink_water")
+    for (var i = 0; i < 25; i++){
+        stepAction(testState,defs)
+    }
+    assert.ok(closeTo(testState.current.progress, 0.5))
+    for (var i = 0; i < 24; i++){
+        stepAction(testState,defs)
+    }
+    assert.ok(closeTo(testState.current.progress, 0.98))
+    assert.notEqual(testState.current.actionId, null) 
+})
