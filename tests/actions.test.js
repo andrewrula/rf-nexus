@@ -18,7 +18,7 @@ test("Ensures Drink Water is well formed", () => {
     assert.equal(actions.drink_water.id,"drink_water")
     assert.equal(actions.drink_water.name,"Drink Water")
     assert.equal(actions.drink_water.durationSeconds,5)
-    assert.deepEqual(actions.drink_water.effects,{resource:"water",amount:30})      
+    assert.deepEqual(actions.drink_water.effects,[{amount:30, resource:"water",type:"restore"}])      
 })
 
 test("Tests starting an action", () => {
@@ -65,4 +65,27 @@ test("Cancel keeps progress and starting again resumes it", () => {
     assert.ok(closeTo(testState.current.progress,0.5))
     assert.equal(testState.current.actionId,"drink_water")
     assert.strictEqual(testState.partialProgress["drink_water"], undefined)
+})
+
+test ("drink_water completes on step 50 and restores water", () => {
+    var testState = createRunState(defs.needs);
+    testState.resources["water"] = 40
+    startAction(testState, defs, "drink_water")
+    for (var i = 0; i < 49; i++){
+        stepAction(testState,defs)}
+    assert.equal(testState.current.actionId,"drink_water")
+    assert.equal(testState.resources.water, 40)
+    stepAction(testState,defs)
+    assert.equal(testState.current,null)
+    assert.equal(testState.resources.water, 70)
+})
+
+test("drink water can not go above maximum", () => {
+    var testState = createRunState(defs.needs);
+    testState.resources["water"] = 90
+    startAction(testState, defs, "drink_water")
+    for (var i = 0; i < 50; i++){
+        stepAction(testState,defs)}
+    assert.equal(testState.current,null)
+    assert.equal(testState.resources.water, 100)
 })

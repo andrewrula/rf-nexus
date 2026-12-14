@@ -3,9 +3,8 @@ export const actions = {
         id: "drink_water",
         name: "Drink Water",
         durationSeconds: 5,
-        effects: {
-            resource: "water",
-            amount: 30
-        }
+        effects: [
+            {type:"restore", resource:"water", amount:30}
+        ]
     }
 }
