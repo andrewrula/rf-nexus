@@ -1,0 +1,142 @@
+[
+  {
+    "title": "Fix cancelAction so it keeps other saved progress",
+    "epic": "Actions",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** fixes a bug found when comparing the code to the design. Right now `cancelAction` saves progress by replacing the *whole* `partialProgress` object with a new one that holds only the cancelled action. That means cancelling one action silently erases the saved progress of every other action. It has not shown up yet because only one action exists, but once there are several it would lose the player's work.\n\n**What it should do:** change only the entry for the action being cancelled and leave every other entry exactly as it was.\n\n### Steps\n1. Open `src/engine/actions.js` and find `cancelAction`.\n2. Find the line that assigns a brand-new object to `state.partialProgress`. Replace it with a line that sets just one entry: the one whose key is the cancelled action's id. (This is the same square-bracket style of access you already use to look an action up by its id.)\n3. Leave the rest of the function as it is.\n4. Add the test below to `tests/actions.test.js` and run `npm test`. Your existing cancel test should still pass.\n\n### Watch out for\n- Don't create a new `partialProgress` object anywhere in this function. The state creates it once, and everything after that adds to it or removes from it.\n- If the new test fails because the made-up entry is missing, the old assignment is still in the function.",
+    "doneWhen": "Cancelling Drink water at about 50% saves 0.5 for `drink_water` and leaves any other saved progress untouched, and the new test passes.",
+    "test": "**Test to write in `tests/actions.test.js`:** \"cancel keeps other actions' saved progress\". Create a state. By hand, put an entry for a made-up action id (for example `other_action`) into `state.partialProgress` with the value 0.3. Start `drink_water`, step it 25 times, and cancel. Assert that the made-up entry is still 0.3 and that the `drink_water` entry is close to 0.5. (Reuse the `closeTo` helper already in the file.)"
+  },
+  {
+    "title": "Add dangerPause(state, reason)",
+    "epic": "Resource drain",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds one function, `dangerPause`, that the game calls whenever something important happens and the player needs a moment to react. Right now that is the low-resource warning. Later it will also be used for story events. One shared function means every \"stop and get the player's attention\" moment behaves the same way, and later tickets can add behavior (ending a Wait, writing a log message) in a single place.\n\n**What it does for now:** sets `state.paused` to true and records *why* in a new state field, `state.pauseReason`. The reason is a short piece of plain text, such as `warning:water`. The UI will use it later to decide what to highlight (for example, making the thirsty resource flash).\n\n**First reason wins:** if the game is already paused, do nothing. That keeps the earliest reason instead of overwriting it.\n\n### Steps\n1. In `src/engine/state.js`, add a `pauseReason` field set to `null` to the object `createRunState` returns, next to `paused`.\n2. Create `src/engine/pause.js` and export `dangerPause(state, reason)`.\n3. Inside it: if `state.paused` is already true, return. Otherwise set `state.paused` to true and set `state.pauseReason` to the reason.\n4. Create `tests/pause.test.js`, write the tests below, and run `npm test`.\n5. Add a line for `pauseReason` to `docs/state.md`.\n\n### Watch out for\n- Don't clear `pauseReason` here. Clearing it belongs to the pause toggle, a later ticket in the Input epic.\n- A player pressing the pause key is *not* a danger pause. That path will leave `pauseReason` as `null`.\n- This ticket needs the \"Add the paused flag\" ticket done first.",
+    "doneWhen": "A new state has `pauseReason` set to null, `dangerPause` pauses it and records the reason, and a second call keeps the first reason.",
+    "test": "**Tests to write in `tests/pause.test.js`** (import `defs`, `createRunState` and `dangerPause`):\n1. \"dangerPause pauses and records the reason\": a new state has `paused` false and `pauseReason` null. After `dangerPause` with the reason \"warning:water\", `paused` is true and `pauseReason` equals \"warning:water\".\n2. \"the first reason wins\": call `dangerPause` with \"first\", then again with \"second\". Assert that `pauseReason` is still \"first\"."
+  },
+  {
+    "title": "Add the death causes data (deaths.js)",
+    "epic": "Death causes",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** defines the ways the player can die as **data**, in one shared list. A death cause is not always a survival need. Later the station might explode, or a story event might kill the player. Keeping every cause in one list means the engine treats thirst and an explosion the same way.\n\n**Priority:** if two causes happen in the same step (for example water and food both reach zero together), the cause with the **lowest priority number** wins. The priority numbers are **placeholders** for now and will be tuned later. Put a short comment above them saying so.\n\n### The entries to create\nExport an object named `deaths`. Each entry's key matches its `id`, and each entry has three fields: `id`, `message` (what the player reads) and `priority` (a number).\n- `thirst`: message `\"You collapsed from thirst and have died.\"`, priority 10 (placeholder).\n- `hunger`: message `\"You collapsed from hunger and have died.\"`, priority 20 (placeholder).\n\n(These messages are the same ones currently stored on the needs. The next ticket moves the needs over to point at these entries.)\n\n### Steps\n1. Create `src/data/deaths.js` and export `deaths` as described.\n2. In `src/data/defs.js`, import `deaths` and add it to the `defs` object next to `actions` and `needs`.\n3. Create `tests/deaths.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- Only plain values in this file, no functions.\n- Give each cause its own priority number. Two causes with the same number would make ties unpredictable, and the test checks for it.",
+    "doneWhen": "`deaths.js` exports the thirst and hunger causes, `defs.deaths` holds them, and the tests confirm the shape and that priorities are unique.",
+    "test": "**Tests to write in `tests/deaths.test.js`:**\n1. \"every death cause is well formed\": loop over the entries of `deaths`. For each one, assert that its `id` equals its key, its `message` is a non-empty piece of text, and its `priority` is a number.\n2. \"death priorities are all different\": collect every priority into a list and assert that the list has no repeats. (A `Set` built from the list has the same size as the list when there are no repeats.)\n3. \"defs includes the deaths\": import `defs` and assert that `defs.deaths` is the same object as `deaths`."
+  },
+  {
+    "title": "Point each need at its death cause",
+    "epic": "Death causes",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** moves the \"how did you die\" information out of the needs and into the shared death list from the last ticket. A need no longer carries its own death message. Instead it names the cause that happens when it reaches zero. Water points at `thirst`, and food points at `hunger`.\n\n### Steps\n1. In `src/data/needs.js`, remove the `deathMessage` field from `water` and `food`. In its place add a `deathCause` field: `\"thirst\"` for water and `\"hunger\"` for food.\n2. Open `tests/needs.test.js`. The two existing tests check `deathMessage`. Change those lines to check `deathCause` instead.\n3. Add the new test below to `tests/deaths.test.js`.\n4. Search the project for any other use of `deathMessage` (your editor's search-in-files works well) and fix anything you find.\n5. Run `npm test`.\n\n### Watch out for\n- The cause names must match the keys in `deaths.js` exactly, including capitalization. The new test catches typos.\n- Needs that you add later (air, for example) must also name a cause, so the new test is a useful safety net.",
+    "doneWhen": "Every need names a death cause that exists in `deaths.js`, `deathMessage` is gone from the needs, and the updated and new tests pass.",
+    "test": "**Updated tests in `tests/needs.test.js`:** the water and food shape tests now check `deathCause` (\"thirst\" and \"hunger\") instead of `deathMessage`.\n\n**New test in `tests/deaths.test.js`:** \"every need names a real death cause\". Import `needs`. Loop over every need and assert that `deaths[need.deathCause]` exists (is not `undefined`)."
+  },
+  {
+    "title": "Add killPlayer(state, defs, causeId)",
+    "epic": "Death causes",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds the one function that ends a loop by death. Anything that can kill the player (a need reaching zero now, a story event later) calls it with the id of a cause from `deaths.js`. It marks the loop as dead and records what happened so a popup can describe it afterwards.\n\n**What gets recorded:** a new run-state field, `state.death`, which is `null` while the player is alive. When the player dies it becomes a small object with two fields: `causeId` (which cause) and `timeMs` (the clock's time at death, which is the total run time).\n\n**First death wins:** if the player is already dead, calling it again changes nothing.\n\n### Steps\n1. In `src/engine/state.js`, add a `death` field set to `null` to what `createRunState` returns.\n2. Create `src/engine/death.js` and export `killPlayer(state, defs, causeId)`.\n3. If `defs.deaths[causeId]` doesn't exist, throw an error that includes the bad id.\n4. If `state.status` is not `\"running\"`, return without changing anything.\n5. Otherwise set `state.status` to `\"dead\"` and set `state.death` to an object holding the cause id and the clock's current time.\n6. Write the tests below in `tests/death.test.js` and run `npm test`. Your earlier state tests should still pass, because `null` survives the JSON round trip.\n\n### Watch out for\n- Do the two checks (unknown cause, already dead) *before* changing anything.\n- Dying does not touch `paused`. A dead game is frozen anyway, because `stepGame` already ignores any state whose status is not `running`.",
+    "doneWhen": "`killPlayer` sets the status to dead and records the cause and time, rejects unknown causes, and ignores a second death.",
+    "test": "**Tests to write in `tests/death.test.js`** (import `defs`, `createRunState` and `killPlayer`):\n1. \"killPlayer ends the loop and records the death\": create a state, set `state.clock.timeMs` to 4200, call `killPlayer` with \"thirst\". Assert that `status` is \"dead\" and that `death` deep-equals an object with `causeId` \"thirst\" and `timeMs` 4200.\n2. \"an unknown cause throws\": assert that `killPlayer` with \"no_such_cause\" throws, and that the status is still \"running\" afterwards.\n3. \"the first death wins\": kill the state with \"thirst\", then call `killPlayer` with \"hunger\". Assert that `death.causeId` is still \"thirst\"."
+  },
+  {
+    "title": "Add checkDeath and call it from stepGame",
+    "epic": "Death causes",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** makes the game notice when a need reaches zero. After every step it looks at every need. If any are at zero it picks the cause with the **lowest priority number** and hands it to `killPlayer`. This is the decided rule: when a need hits zero the loop ends instantly, with no grace period.\n\n**Ties:** if two needs hit zero in the same step, the priority numbers in `deaths.js` decide which one the player dies of. Look up each need's `deathCause`, then that cause's `priority`.\n\n### Steps\n1. In `src/engine/death.js`, add and export `checkDeath(state, defs)`.\n2. Loop over `Object.entries(defs.needs)`. For each need whose resource in `state.resources` is 0 or less, note its `deathCause`.\n3. If none are at zero, return.\n4. If one or more are, choose the cause whose entry in `defs.deaths` has the lowest `priority`, and call `killPlayer` with it.\n5. In `src/engine/game.js`, call `checkDeath` as the **last** thing `stepGame` does. If the warnings check already exists, `checkDeath` goes after it. Later tickets (replenishing items) will go before it.\n6. Write the tests below in `tests/death.test.js` and run `npm test`.\n\n### Watch out for\n- Drain already snaps tiny leftovers to exactly 0, so checking \"0 or less\" is safe.\n- In the tie test, don't hard-code which cause should win. Read the two priorities from the data and work out the expected answer, so retuning the placeholders never breaks the test.\n- The existing `stepGame` tests should still pass, because water doesn't reach zero in them.",
+    "doneWhen": "A need reaching zero ends the loop on that same step with the right cause and time, ties go to the lowest priority number, and a healthy game is not affected.",
+    "test": "**Tests to write in `tests/death.test.js`** (add `stepGame` to the imports):\n1. \"a need reaching zero kills the player\": create a state, set water to 0.05, call `stepGame` once. Assert that `status` is \"dead\", `death.causeId` is \"thirst\", and `death.timeMs` is 100.\n2. \"the lowest priority number wins a tie\": set both water and food to 0.05 and call `stepGame` once. Read the priorities of the \"thirst\" and \"hunger\" causes from `defs.deaths`, and assert that `death.causeId` is whichever one is lower.\n3. \"a healthy game is not killed\": step a fresh state once and assert that `status` is \"running\" and `death` is `null`.\n4. \"a dead game stays frozen\": after the first test's death, call `stepGame` five more times and assert that the clock has not moved."
+  },
+  {
+    "title": "Add getDeathSummary(state, defs)",
+    "epic": "Loop end on death",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** gathers what the death popup needs into one plain object. The popup will say something like \"You died because of ... Total run time: ... Start new loop?\". This ticket builds the *information*. Drawing the popup is the UI's job in a later epic. (The full summary screen in M3 will add more to this object, such as actions completed.)\n\n**What it returns:** if the player is alive (`state.death` is `null`), return `null`. Otherwise return an object with two fields: `message` (the text of the death cause, looked up in `defs.deaths` using the recorded cause id) and `runTimeMs` (the recorded time of death).\n\n### Steps\n1. Create `src/engine/summary.js` and export `getDeathSummary(state, defs)`.\n2. Return `null` when there is no death recorded.\n3. Otherwise build and return the object described above.\n4. Create `tests/summary.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- Leave the time in milliseconds. Turning it into \"2 minutes 3 seconds\" is formatting, which belongs to the UI.\n- Look the message up from the data. Don't store a copy of it in the state, so the state stays small and wording can change without breaking saves.",
+    "doneWhen": "A living state gives `null`, and a dead state gives the cause's message and the run time in milliseconds.",
+    "test": "**Tests to write in `tests/summary.test.js`** (import `defs`, `createRunState`, `killPlayer` and `getDeathSummary`):\n1. \"no summary while alive\": a new state returns `null`.\n2. \"the summary describes the death\": set `state.clock.timeMs` to 4200, kill the state with \"thirst\", and assert with `assert.deepEqual` that the summary has `message` equal to `defs.deaths.thirst.message` and `runTimeMs` 4200."
+  },
+  {
+    "title": "Add startNewLoop(defs)",
+    "epic": "Loop end on death",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** starts a fresh loop. It builds a brand-new run state from the data, so everything resets: full resources, clock at 0, no running action, empty log, not dead, not paused. The old state is simply thrown away. This is how \"everything in a loop resets\" works.\n\n**Why a separate function:** right now it only wraps `createRunState`. But \"start a new loop\" is a moment the game will keep adding to (carrying over meta progression in M3, for example). Having one named place for it means the UI's \"Start new loop\" button calls this and nothing else.\n\n### Steps\n1. Create `src/engine/loop.js` and export `startNewLoop(defs)`.\n2. It builds and returns a new run state from `defs.needs` using `createRunState`.\n3. Create `tests/loop.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- It must not reuse or modify the old state. It returns a new object each time.\n- No meta state exists yet, so nothing is carried over. A later milestone adds that.",
+    "doneWhen": "After a player dies, `startNewLoop` returns a fully reset running state and leaves the old state untouched.",
+    "test": "**Tests to write in `tests/loop.test.js`** (import `defs`, `createRunState`, `killPlayer` and `startNewLoop`):\n1. \"a new loop starts fresh\": create a state, change its water, advance its clock and kill it. Call `startNewLoop`. Assert that the new state has status \"running\", `death` null, `paused` false, the clock at 0, and water at the need's maximum (read it from `defs.needs.water.max`).\n2. \"the old state is left alone\": after the same steps, assert that the old state's status is still \"dead\"."
+  },
+  {
+    "title": "Document death causes and the loop record",
+    "epic": "Loop end on death",
+    "milestone": "M1: Vertical slice",
+    "labels": [],
+    "description": "**What this does:** brings the docs up to date with the death and loop-end work, so you can look things up later instead of reading code.\n\n### Steps\n1. In `docs/state.md`, add lines for the new fields (if they are not there yet):\n   - `pauseReason`: why the game is paused by a danger pause, or `null`.\n   - `death`: `null` while alive; when dead, an object with `causeId` and `timeMs`.\n2. In `docs/data-files.md`, add `src/data/deaths.js` and describe its fields: `id`, `message`, `priority` (lowest number wins a tie; the numbers are placeholders).\n3. In the same file, update the needs entry: `deathMessage` is replaced by `deathCause`, the id of an entry in `deaths.js`.\n4. Add a short note that `src/data/defs.js` bundles every data file into the single `defs` object the engine receives.\n5. Commit the docs along with the code.\n\n### Watch out for\n- Check each field name against the real files. A doc that disagrees with the code is worse than no doc.\n- If `docs/data-files.md` does not exist yet, the last ticket of the Text log epic creates it. Do this ticket after that one.",
+    "doneWhen": "`docs/state.md` lists `pauseReason` and `death`, and `docs/data-files.md` describes `deaths.js`, `deathCause` and `defs.js`."
+  },
+  {
+    "title": "Add the key bindings data (keys.js)",
+    "epic": "Input (pause)",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** defines which keys do what, as data. The project rule is that keys go through a small input module that maps keys to **named commands**, so the keys can be changed or rebound later without touching game code. This ticket creates the table. The spacebar is the default pause key, which is a decided rule.\n\n**Which part of a key press we use:** when a key is pressed, the browser reports two things: `key` (the character it produces) and `code` (which physical key it was, such as `Space`). We use `code`. It doesn't change with the player's keyboard layout, which makes it a more reliable choice for game controls.\n\n### Steps\n1. Create `src/data/keys.js`.\n2. Export an object named `keys`. For now it has one entry: the key code `Space` maps to the command name `togglePause`.\n3. Create `tests/keys.test.js`, write the test below, and run `npm test`.\n\n### Watch out for\n- Only plain values, no functions. A command is just a name. What the command *does* is decided elsewhere.\n- Capitalization matters: the browser's code for the spacebar is `Space`, with a capital S.",
+    "doneWhen": "`keys.js` exports a table that maps `Space` to `togglePause`, and the test confirms it.",
+    "test": "**Tests to write in `tests/keys.test.js`:** \"space is bound to togglePause\". Import `keys` and assert that `keys.Space` equals \"togglePause\". Also loop over every entry and assert that each command name is a non-empty piece of text."
+  },
+  {
+    "title": "Add getCommand(code, keymap)",
+    "epic": "Input (pause)",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** turns a key press into a command name. Given the browser's key code and a key table, it returns the command name, or `null` if that key isn't bound. This is the heart of the input module. The code that listens to the keyboard (a later UI ticket) will call it.\n\n**Why the table is a parameter:** passing the table in (instead of importing it inside) is what makes rebinding possible later, and lets a test use a tiny made-up table.\n\n**Where it lives:** `src/ui/input.js`. This function must not touch the page. It just looks something up, so it stays easy to test.\n\n### Steps\n1. Create `src/ui/input.js` and export `getCommand(code, keymap)`.\n2. If the table has an entry for that code, return its command. Otherwise return `null`.\n3. Create `tests/input.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- A plain object secretly answers for some words you never defined, such as `constructor` or `toString`. Looking those up the simple way would return a function instead of `null`. Use a check that asks whether the table really owns that key (`Object.hasOwn` does exactly this).\n- An undefined code should return `null`, not crash.",
+    "doneWhen": "A bound key returns its command, and unbound keys, undefined and inherited names like `constructor` return null.",
+    "test": "**Tests to write in `tests/input.test.js`** (import `keys` and `getCommand`):\n1. \"a bound key returns its command\": `getCommand` with \"Space\" and the real `keys` returns \"togglePause\".\n2. \"unbound keys return null\": \"KeyQ\", `undefined` and \"constructor\" all return `null`.\n3. \"the table can be swapped\": with a made-up table that maps \"KeyP\" to \"togglePause\", \"KeyP\" returns the command and \"Space\" returns `null`."
+  },
+  {
+    "title": "Add togglePause(state)",
+    "epic": "Input (pause)",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds the engine side of the pause key. Pressing it flips `paused` between true and false. It is a player choice, so it is different from a danger pause.\n\n**The rules**\n- If the game is over (`status` is not `\"running\"`), do nothing.\n- If the game is running, pause it. Leave `pauseReason` as it is (`null`), because a player pause has no danger reason.\n- If the game is paused, unpause it **and clear `pauseReason`** back to `null`. This is where a danger pause's reason is cleared, once the player has seen it and chosen to continue.\n\n### Steps\n1. In `src/engine/pause.js`, add and export `togglePause(state)` following the rules above.\n2. Write the tests below in `tests/pause.test.js` and run `npm test`.\n\n### What you should see\nAfter a low-water warning, one press unpauses and the game continues. Because the `warned` flag is still set, the warning does not fire again until water has gone back above the threshold.\n\n### Watch out for\n- This ticket needs `dangerPause` from the Resource drain epic.\n- The real keyboard listener and the \"Paused\" label come with the UI, after the tick-loop design conversation. This ticket only covers the engine function.",
+    "doneWhen": "Toggling flips the paused flag, unpausing clears the danger reason, and a dead game ignores the toggle.",
+    "test": "**Tests to write in `tests/pause.test.js`** (add `togglePause` to the imports):\n1. \"toggling pauses and unpauses\": a new state is not paused. After one toggle it is paused and `pauseReason` is still `null`. After a second toggle it is unpaused.\n2. \"unpausing clears a danger reason\": call `dangerPause` with \"warning:water\", then `togglePause`. Assert that `paused` is false and `pauseReason` is `null`.\n3. \"a dead game ignores the toggle\": set the status to \"dead\", call `togglePause`, and assert that `paused` is still false."
+  }
+]

@@ -11,7 +11,8 @@
   - **Corridor**, a hub connecting the rest
   - **Galley**, for food and water
   - **Life support room**, tied to the air supply
-- **[Open]** The detailed location and movement design (how locations connect, what a map needs). See `open-questions.md`.
+- **[Decided]** The first playable proof of concept needs at least two locations joined by a movement action.
+- **[Open]** The detailed location and movement design (how locations connect, what a map needs). Queued as a design conversation. See `open-questions.md`.
 
 ## What resets, what persists
 
@@ -22,10 +23,11 @@
 - **[Decided]** Leaving a location clears the queue.
 - **[Decided]** The game warns before leaving would discard ephemeral progress, with a "don't ask again" checkbox (also in settings).
 - **[Decided]** Primed (auto-cancelled) ephemeral actions disappear when the player leaves the location.
+- **[Open]** Where persistent partial progress is stored. The run state's `partialProgress` resets each loop, so persistent progress needs a home in meta state. Part of the meta state conversation.
 
 ## State is split into three kinds
 
-- **[Decided]** **Run state** resets every loop: current location, resources, queue, in-progress ephemeral actions, loop counters.
+- **[Decided]** **Run state** resets every loop: current location, resources, **inventory**, queue, in-progress ephemeral actions, the pause and warning flags, the death record, loop counters. See `state.md` for the fields that exist in code today.
 - **[Decided]** **Meta state** survives loops: familiarity, knowledge, persistent action progress. See `familiarity-and-knowledge.md`.
 - **[Proposed]** **Settings** are a third kind, separate from both. They do not reset with loops and are not progression. Settings so far:
   - low-resource auto-pause (on by default)

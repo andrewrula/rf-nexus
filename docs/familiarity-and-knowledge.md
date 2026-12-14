@@ -13,10 +13,34 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Decided]** Familiarity is **continuous and invisible**. The only visible effects are shorter durations and changed descriptive text. There are no named tiers.
 - **[Decided]** Familiarity numbers may be added to tooltips, hidden by default (a setting).
 - **[Proposed]** Familiarity is a single number per group. A curve converts it into a duration multiplier: fast early gains that taper off.
-- **[Proposed]** Each group sets a **floor** in its data file, so no action reaches zero seconds. Floors are tunable per group.
-- **[Proposed]** Text variants declare the familiarity range where they apply (for example "from 5 up to 12"). These thresholds are an authoring tool and never appear on screen.
 - **[Proposed]** A running action is not disrupted when familiarity improves, because progress is stored as a fraction. It just finishes sooner.
-- Pending balance numbers (curve shape, floors) belong to the first-playable-content design.
+- **[Proposed]** Text variants declare the familiarity range where they apply (for example "from 5 up to 12"). These thresholds are an authoring tool and never appear on screen.
+
+### Placeholder model (all numbers are **[PLACEHOLDER]**)
+
+- **[PLACEHOLDER]** Each true completion adds 1 to the action's group. (Later, some actions might add more.)
+- **[PLACEHOLDER]** The duration multiplier starts at 1.0 and moves toward the floor: each completion closes about 15% of the remaining gap (a decay of 0.85 per completion).
+- **[PLACEHOLDER]** Example, Drink Water authored at 5 seconds, standard floor 0.30:
+
+| Completions | Multiplier | Duration |
+|---|---|---|
+| 0 | 1.00 | 5.0 s |
+| 1 | 0.90 | 4.5 s |
+| 3 | 0.73 | 3.6 s |
+| 5 | 0.61 | 3.1 s |
+| 10 | 0.44 | 2.2 s |
+| 20 | 0.33 | 1.6 s |
+
+### Floors
+
+- **[Decided]** Every group has a **floor** set in its data, so no action reaches zero seconds. Floors are tunable per group.
+- **[Decided]** **No duration ever drops below one engine step (100 ms)**, whatever the floor says.
+- **[Decided]** The floor placeholder should be lower than the first proposal (0.40).
+- **[Proposed]** Floor **classes** as an authoring convenience: an action picks a class instead of a raw number, and can override it. **[PLACEHOLDER]** classes:
+  - Trivial, 0.05: becomes nearly instant (opening a familiar door)
+  - Standard, 0.30: the default
+  - Practical, 0.60: has real-world limits (a long repair)
+- Pending balance numbers (curve shape, decay, floors, classes) belong to the first-playable-content design and playtesting.
 
 ## Knowledge
 
@@ -24,7 +48,7 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
   - **learned codes**
   - **knowledge of the station**, which may eventually be rendered as a simple map
   - **knowledge of how to do certain things** (for example, how to fix a machine)
-- **[Decided]** The player does not simply start loops with more things. The hard reset to having nothing, and resetting everything in the loop, is important.
+- **[Decided]** The player does not simply start loops with more things. The hard reset to having nothing, and resetting everything in the loop, is important. (This includes the inventory; see `inventory-and-items.md`.)
 - **[Decided]** Loop conditions change only through specific narrative moments.
 - **[Proposed]** Knowledge is stored in meta state as simple named entries (for example `knows_airlock_code`, `knows_repair_pump`).
 - **[Proposed]** Knowledge is learned by completing actions ("learn" is one more kind of action effect).
@@ -32,4 +56,5 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Proposed]** The station map is a view over knowledge. Each location and connection the player has learned counts as a known fact, so the map needs no new engine concepts.
 - **[Proposed]** Every loop starts from a fixed template. Only narrative moments modify it, so there is no generic starting-bonus system to build.
 - **[Open, deferred by you]** When the player lacks a piece of knowledge, is the action **unavailable** (hidden or locked) or **available but impractical** (for example very slow, or with a chance of failing)? Locking is simpler and gives clearer progression. Blind attempts are more flavorful but add systems. Both could be used for different kinds of knowledge.
+- **[Open]** What the meta state should hold overall. Queued as its own design conversation.
 - **[Open]** Narrative moments (triggers and effects) need their own design doc.
