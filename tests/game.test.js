@@ -18,7 +18,6 @@ test("stepGame moves the clock, the action and the drain together", () => {
     startAction(testState,defs,"drink_water")
     for (var i=0; i < 50; i++){
        stepGame(testState,defs)
-       console.log("Water is at " + testState.resources.water)
     }
     assert.equal(testState.clock.timeMs,5000)
     assert.equal(testState.current, null)

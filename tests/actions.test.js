@@ -69,7 +69,7 @@ test("Cancel keeps progress and starting again resumes it", () => {
 
 test ("drink_water completes on step 50 and restores water", () => {
     var testState = createRunState(defs.needs);
-    testState.resources["water"] = 40
+    testState.resources.water = 40
     startAction(testState, defs, "drink_water")
     for (var i = 0; i < 49; i++){
         stepAction(testState,defs)}

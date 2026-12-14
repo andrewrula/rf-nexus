@@ -1,5 +1,3 @@
-import { createRunState } from "./state.js";
-import { defs } from "../data/defs.js";
 import { STEP_MS } from "./constants.js";
 
 function finishAction(state,defs){
@@ -23,9 +21,9 @@ export function startAction(state, defs, id){
     actionId: id,
     progress: state.partialProgress[id] ?? 0
    }
-   if (state.partialProgress[id] != undefined){}
+   if (state.partialProgress[id] != undefined){
         delete state.partialProgress[id];
-}
+}}
 
 export function stepAction(state,defs){
     if (state.current == null){
