@@ -13,11 +13,11 @@ Index and overview for the project. Start here.
 | File | What it covers |
 |---|---|
 | `roadmap.md` | Milestones, epics, ticket sizing, how tickets get created |
-| `design/time-and-actions.md` | Game time, actions, queue, Wait, pause, cancelling, prerequisites, tick loop |
-| `design/survival.md` | Survival needs, drain, warnings, death |
-| `design/locations-and-persistence.md` | Locations, movement, run state vs meta state, what resets |
-| `design/familiarity-and-knowledge.md` | Familiarity, knowledge, meta progression |
-| `design/loops-screens-and-saving.md` | Loop end, loop summary screen, screen flow, saving, resume, settings, input |
+| `docs/time-and-actions.md` | Game time, actions, queue, Wait, pause, cancelling, prerequisites, tick loop |
+| `docs/survival.md` | Survival needs, drain, warnings, death |
+| `docs/locations-and-persistence.md` | Locations, movement, run state vs meta state, what resets |
+| `docs/familiarity-and-knowledge.md` | Familiarity, knowledge, meta progression |
+| `docs/loops-screens-and-saving.md` | Loop end, loop summary screen, screen flow, saving, resume, settings, input |
 | `open-questions.md` | Parking lot: every undecided item and pending design doc |
 
 ## Concept

@@ -45,8 +45,6 @@ export function cancelAction(state){
         return
     }
     var currentAction = state.current.actionId
-    state.partialProgress = {
-        [currentAction] : state.current.progress
-    }
+    state.partialProgress[currentAction] = state.current.progress
     state.current = null
 }
