@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { defs } from "../src/data/defs.js";
+import { createRunState } from "../src/engine/state.js";
+import { startAction } from "../src/engine/actions.js";
+import { stepGame } from "../src/engine/game.js";
+
+function closeTo(a,b){
+    if (Math.abs(a-b) < 0.000000001){
+        return true
+    }
+    else return false
+}
+
+test("stepGame moves the clock, the action and the drain together", () => {
+    var testState = createRunState(defs.needs)
+    testState.resources.water = 40
+    startAction(testState,defs,"drink_water")
+    for (var i=0; i < 50; i++){
+       stepGame(testState,defs)
+       console.log("Water is at " + testState.resources.water)
+    }
+    assert.equal(testState.clock.timeMs,5000)
+    assert.equal(testState.current, null)
+    assert.ok(closeTo(testState.resources.water, 65))
+
+})
+
+test("stepGame does nothing unless the status is running", () => {
+    var testState = createRunState(defs.needs)
+    testState.status = "dead"
+    testState.resources.water = 40
+    startAction(testState,defs,"drink_water")
+    for (var i=0; i < 50; i++){
+       stepGame(testState,defs)
+    }
+    assert.equal(testState.clock.timeMs,0)
+    assert.equal(testState.current.actionId, "drink_water")
+    assert.ok(closeTo(testState.resources.water, 40))
+})
