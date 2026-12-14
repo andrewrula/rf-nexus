@@ -11,8 +11,10 @@ export function startAction(state, defs, id){
    }
    else state.current = {
     actionId: id,
-    progress: 0
+    progress: state.partialProgress[id] ?? 0
    }
+   if (state.partialProgress[id] != undefined){}
+        delete state.partialProgress[id];
 }
 
 export function stepAction(state,defs){
@@ -31,4 +33,15 @@ export function stepAction(state,defs){
     currentProgress = Math.min(currentProgress, 1)
     state.current.progress = currentProgress
 //    console.log("New Current Progress is" & currentProgress) 
+}
+
+export function cancelAction(state){
+    if (state.current == null){
+        return
+    }
+    var currentAction = state.current.actionId
+    state.partialProgress = {
+        [currentAction] : state.current.progress
+    }
+    state.current = null
 }

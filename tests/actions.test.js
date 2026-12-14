@@ -5,6 +5,7 @@ import { createRunState } from "../src/engine/state.js";
 import {defs} from "../src/data/defs.js"
 import { startAction } from "../src/engine/actions.js";
 import { stepAction } from "../src/engine/actions.js";
+import { cancelAction } from "../src/engine/actions.js";
 
 function closeTo(a,b){
     if (Math.abs(a-b) < 0.000000001){
@@ -49,4 +50,19 @@ test("stepAction advances progress", () => {
     }
     assert.ok(closeTo(testState.current.progress, 0.98))
     assert.notEqual(testState.current.actionId, null) 
+})
+
+test("Cancel keeps progress and starting again resumes it", () => {
+    var testState = createRunState(defs.needs);
+    startAction(testState, defs, "drink_water");
+    for (var i = 0; i < 25; i++){
+        stepAction(testState,defs)
+    };
+    cancelAction(testState);
+    assert.equal(testState.current,null)
+    assert.ok(closeTo(testState.partialProgress["drink_water"],0.5))
+    startAction(testState, defs, "drink_water");
+    assert.ok(closeTo(testState.current.progress,0.5))
+    assert.equal(testState.current.actionId,"drink_water")
+    assert.strictEqual(testState.partialProgress["drink_water"], undefined)
 })
