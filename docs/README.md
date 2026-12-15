@@ -14,9 +14,11 @@ Index and overview for the project. Start here.
 | File | What it covers |
 |---|---|
 | `roadmap.md` | Milestones, epics, ticket sizing, ticket files and scripts |
-| `time-and-actions.md` | Game time, actions, queue, Wait, pause, danger pause, cancelling, prerequisites, tick loop, order of a step |
+| `time-and-actions.md` | Game time, actions, Wait, pause, danger pause, cancelling, tick loop, order of a step |
+| `queue.md` | The queue: adding, cancelling, stacking, starting and failing actions, item consumption, action visibility |
+| `combined-actions.md` | Grouped actions that expand into the queue. Designed in outline, not scheduled |
 | `survival.md` | Survival needs, drain, warnings, death causes, death priority |
-| `inventory-and-items.md` | Inventory, items, auto-use of items (new) |
+| `inventory-and-items.md` | Inventory, carrying, items, using items in actions, auto-use |
 | `locations-and-persistence.md` | Locations, movement, run state vs meta state, what resets |
 | `familiarity-and-knowledge.md` | Familiarity (placeholder model, floor classes), knowledge, meta progression |
 | `loops-screens-and-saving.md` | Loop end, death popup, summary screen, screen flow, saving, resume, settings |
@@ -56,6 +58,8 @@ These keep the Steam/itch.io door open and keep the code easy to test.
 6. **[Proposed] Settings are a third kind of data**, separate from run state and meta state (see `locations-and-persistence.md`).
 7. **[Decided]** Time is a simulation, not wall-clock time (see `time-and-actions.md`).
 8. **[Proposed] One function for every "stop and get the player's attention" moment** (`dangerPause`), so warnings and story events behave consistently.
+9. **[Decided] The queue is lenient.** The engine never predicts the future of the queue. Possibility is checked only when an action starts, and an action that cannot start is dropped with no cost (see `queue.md`).
+10. **[Decided] World state decides what the player can see and queue.** Knowledge decides what a Combined Action includes (see `queue.md` and `combined-actions.md`).
 
 ## Working agreements
 

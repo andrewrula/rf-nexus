@@ -18,7 +18,7 @@ Each ticket has a short description, a "done when" line, and a test where the ou
 ## Milestones (draft)
 
 ### Design phase (before M1 completes)
-Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md` (queue validation, UI tick loop, inventory auto-use, action data format, locations, meta state, saving). Still-to-write docs: text model, narrative moments and goals, first playable content, early content milestones.
+Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversation 1 (queue validation and prerequisites) is done and is written up in `queue.md` and `combined-actions.md`. Still-to-write docs: text model, narrative moments and goals, first playable content, early content milestones.
 
 ### M0: Project setup
 Complete. Repo, structure, tests, board, issue template, CI workflow.
@@ -42,13 +42,22 @@ One action, one resource, one progress bar, one log line, one way to die, end to
 `m1-b-updates.json` holds four rewritten tickets from `m1-b.json` (warning, Wait ending, warning log, Wait data) to match the `dangerPause` design and the `defs.js` bundle.
 
 ### M2: Core systems
-Draft epics: Multiple actions and resources, Queue (front/end insertion, cancel, auto-cancel/priming), **Inventory and auto-use**, Locations and movement, Persistence rules (including meta state), Prerequisites (start-of-action check first), Familiarity (placeholder model, floor classes, one-step minimum), Save/load and resume (localStorage, one slot, import/export), Settings, Input module and rebinding hooks.
+Draft epics: Multiple actions and resources, **Queue**, **Start checks and failures**, **Queue display helpers**, **Inventory and auto-use**, **Item consumption**, **Action visibility and world flags**, Locations and movement, Persistence rules (including meta state), Prerequisites, Familiarity (placeholder model, floor classes, one-step minimum), Save/load and resume (localStorage, one slot, import/export), Settings, Input module and rebinding hooks.
+
+| Epic | State | Ticket file |
+|---|---|---|
+| Queue | Ticketed (7 tickets) | `m2-a.json` |
+| Start checks and failures | Ticketed (6 tickets); uses a thin placeholder inventory and one requirement kind (items) until the inventory and action data format conversations | `m2-a.json` |
+| Queue display helpers | Ticketed (2 tickets) | `m2-a.json` |
+| Item consumption (on completion, and spread over progress) | Not ticketed; waits for the inventory and action data format conversations | |
+| Action visibility and world flags | Not ticketed; waits for the action data format conversation | |
+| Combined Actions | Designed in outline, **not in M2** (`combined-actions.md`) | `later-b.json` |
 
 ### M3: Loops and meta progression
 Draft epics: Loop reset, Loop summary screen, Knowledge system, Station map view, Screen flow (menu, game, summary).
 
 ### M4: Narrative and dynamic text
-Draft epics: Narrative moments (triggers and effects, including triggering death causes and danger pauses), Text variants by progress and familiarity, Goals and challenges.
+Draft epics: Narrative moments (triggers and effects, including triggering death causes and danger pauses), Text variants by progress and familiarity, Goals and challenges, Combined Actions (once the action data format exists).
 
 ### M5: Content and polish
 
@@ -64,4 +73,4 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `later.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m2-a.json`, `later.json`, `later-b.json`.
