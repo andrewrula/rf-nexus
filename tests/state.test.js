@@ -11,6 +11,7 @@ test("Newly created state has desired shape", () => {
     assert.deepEqual(testState.log,[])
     assert.equal(testState.status,"running")
     assert.equal(testState.resources.water,100)
+    assert.equal(testState.paused, false)
 })
 
 test("State is plain data with no functions", () => {

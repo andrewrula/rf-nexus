@@ -11,6 +11,7 @@ export function createRunState(needs){
         current : null,
         partialProgress : {},
         log : [],
-        status : "running"
+        status : "running",
+        paused: false
     }
 }  
