@@ -1,0 +1,180 @@
+[
+  {
+    "title": "Add the queue to the run state",
+    "epic": "Queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds the waiting line for actions to the run state. `state.current` still holds the one running action. The new `state.queue` holds everything lined up behind it, as a list with the next action first. Each entry is a small object with one field, `actionId`. Progress is *not* stored on queue entries: saved progress still lives in `state.partialProgress`, keyed by action id.\n\nThe design is in `docs/queue.md`. The queue is **lenient**: anything can be queued, and whether it is possible is only checked when it starts (later tickets).\n\n### Steps\n1. In `src/engine/state.js`, add `queue : []` to the object `createRunState` returns, next to `current`.\n2. Add the tests below to `tests/state.test.js`.\n3. Run `npm test`. Your earlier \"plain data\" test should still pass.\n\n### Watch out for\n- Create the empty list inside `createRunState`, so every state gets its own list. The independence test catches a shared one.\n- Nothing uses the queue yet. This ticket only gives it a home.",
+    "doneWhen": "A new state has an empty `queue` list, and two states never share one.",
+    "test": "**Tests to write in `tests/state.test.js`:**\n1. \"a new state has an empty queue\": assert with `assert.deepEqual` that `state.queue` equals an empty list.\n2. \"two states do not share a queue\": create two states, push `{ actionId: \"drink_water\" }` onto the first state's queue, and assert that the second state's queue is still an empty list."
+  },
+  {
+    "title": "Add queueAction(state, defs, id)",
+    "epic": "Queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds an action to the **end** of the queue. It does not start anything: starting is the next ticket's job.\n\n**Lenient on purpose:** this function only refuses ids that don't exist at all (that would be a bug in the game, not a player choice). It does *not* check whether the action is possible right now. A player must be able to queue something in anticipation, for example Pick Up Plate, Repair, Pick Up Plate, Repair, all in one go.\n\n### Steps\n1. Create `src/engine/queue.js` and export `queueAction(state, defs, id)`.\n2. If `defs.actions[id]` doesn't exist, throw an error that includes the bad id.\n3. Otherwise push a new object, `{ actionId: id }`, onto the end of `state.queue`.\n4. Create `tests/queue.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- Check first, change second. Don't touch the queue when the id is bad.\n- Make a **new** object for every entry. Don't reuse one object twice.",
+    "doneWhen": "Queueing drink_water twice leaves two entries in order and nothing running, and an unknown id throws and changes nothing.",
+    "test": "**Tests to write in `tests/queue.test.js`** (import `defs`, `createRunState` and `queueAction`):\n1. \"queueAction adds entries to the end\": create a state, queue `drink_water` twice, and assert with `assert.deepEqual` that the queue equals a list of two `{ actionId: \"drink_water\" }` objects. Assert that `state.current` is still `null`.\n2. \"queueAction rejects unknown actions\": assert that queueing \"no_such_action\" throws, and that the queue is still empty afterwards."
+  },
+  {
+    "title": "Start the next queued action automatically",
+    "epic": "Queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** when nothing is running, `stepGame` takes the first entry off the queue and starts it. That is how a queued line of actions runs one after another.\n\n**Where in the step:** right after the clock moves and *before* the running action advances. Done in this order, an action that finishes on one step hands over to the next one on the very next step with no idle gap, and the first action of an idle queue gets progress on the step it starts. See \"Order of one game step\" in `docs/time-and-actions.md`.\n\n### Steps\n1. In `src/engine/queue.js`, add and export `advanceQueue(state, defs)`.\n2. If `state.current` is not `null`, return. If the queue is empty, return.\n3. Otherwise remove the first entry (`state.queue.shift()` removes and returns it) and call your existing `startAction` with its `actionId`. (Import it from `./actions.js`.)\n4. In `src/engine/game.js`, import `advanceQueue` and call it right after `step(state.clock)` and before `stepAction`.\n5. Write the tests below in `tests/queue.test.js` and run `npm test`.\n\n### What you should see\nTwo queued Drink water actions run back to back: the first finishes on step 50, the second starts on step 51.\n\n### Watch out for\n- For now, assume every entry can start. The failure handling arrives in a later ticket.\n- Your older `stepGame` tests should still pass, because with an empty queue nothing changes.",
+    "doneWhen": "Two queued Drink water actions run one after the other with no idle step between them.",
+    "test": "**Tests to write in `tests/queue.test.js`** (add `stepGame` to the imports and add the `closeTo` helper used in your other test files):\n1. \"the first queued action starts on the first step\": queue `drink_water`, call `stepGame` once. Assert that `state.queue` is empty and `state.current` has `actionId` \"drink_water\" and progress close to 0.02.\n2. \"queued actions run back to back\": queue `drink_water` twice and call `stepGame` 50 times. Assert that `state.current` is `null` and the queue still has one entry. Call `stepGame` once more and assert that the queue is empty and `state.current` has progress close to 0.02."
+  },
+  {
+    "title": "Add cancelQueued(state, index)",
+    "epic": "Queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** removes one waiting entry from the queue by its position (0 is the next one to run). It leaves the running action and every other entry alone. This is a decided rule: cancelling a queued entry removes only that entry, and anything that depended on it simply fails at its own start.\n\n### Steps\n1. In `src/engine/queue.js`, add and export `cancelQueued(state, index)`.\n2. If `index` is not a whole number inside the queue (at least 0 and less than the queue's length), throw an error. `Number.isInteger` helps, as in the clock ticket.\n3. Otherwise remove that entry. `state.queue.splice(index, 1)` removes one item at a position.\n4. Write the tests below and run `npm test`.\n\n### Watch out for\n- Check the index *before* changing the queue.\n- Don't touch `state.current` or `state.partialProgress`. Cancelling the **running** action is the existing `cancelAction`.",
+    "doneWhen": "Cancelling position 1 of a three-entry queue removes only that entry, and bad positions throw.",
+    "test": "**Tests to write in `tests/queue.test.js`** (add `cancelQueued` to the imports):\n1. \"cancelQueued removes only the chosen entry\": create a state and set `state.queue` by hand to three entries with the made-up ids \"a\", \"b\" and \"c\" (this function doesn't check ids). Call `cancelQueued` with 1. Assert that the remaining ids are \"a\" and \"c\" (use the list's `map` method to pull out the ids and `assert.deepEqual`).\n2. \"cancelQueued rejects bad positions\": with a three-entry queue, assert that -1, 3, 1.5 and \"0\" all throw, and that the queue still has three entries."
+  },
+  {
+    "title": "Add queueActionFront(state, defs, id)",
+    "epic": "Queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** adds an action to the **front**. This is a decided rule: the new action becomes the running action immediately, and the action that was running keeps its progress and goes back to the front of the queue. Everything that was queued shifts back by one.\n\n**How the old action keeps its progress:** your existing `cancelAction` already saves the running action's progress into `state.partialProgress` and sets `state.current` to `null`. When the old action later reaches the front again, `startAction` resumes from that saved fraction.\n\n### Steps\n1. Create `tests/testDefs.js` (a shared helper, see below).\n2. In `src/engine/queue.js`, add and export `queueActionFront(state, defs, id)`.\n3. If `defs.actions[id]` doesn't exist, throw an error (same as `queueAction`).\n4. If something is running, remember its `actionId`, call `cancelAction`, and put a new `{ actionId }` entry at the **front** of the queue. (`state.queue.unshift(entry)` adds to the start of a list.)\n5. Call `startAction` for the new action.\n6. Write the tests below and run `npm test`.\n\n### The shared test helper\nSeveral tests now need a second, tiny action. In `tests/testDefs.js`, import `defs` and export a copy that adds one more action. The three dots mean \"copy everything from this object\":\n- `testDefs` is `{ ...defs, actions: { ...defs.actions, quick: { ... } } }`\n- `quick` has `id` \"quick\", `name` \"Quick\", `durationSeconds` 1 and an empty `effects` list.\n\nThe file isn't named `*.test.js`, so `npm test` doesn't treat it as a test.\n\n### Watch out for\n- Check the id first, then change things.\n- If the same action is inserted at the front of itself, the new copy simply takes over the saved progress. That is harmless.",
+    "doneWhen": "Inserting `quick` at the front of a half-done Drink water makes `quick` run now, puts Drink water first in the queue, and Drink water resumes at 50% afterwards.",
+    "test": "**Tests to write in `tests/queue.test.js`** (import `testDefs`; add `queueActionFront` to the imports):\n1. \"front insertion displaces the running action\": start `drink_water` and call `stepGame` 25 times so its progress is close to 0.5. Call `queueActionFront` with \"quick\". Assert that `state.current` is `quick` at progress 0, that the queue deep-equals one `{ actionId: \"drink_water\" }` entry, and that `state.partialProgress.drink_water` is close to 0.5.\n2. \"the displaced action resumes where it stopped\": continue from test 1 (or repeat it) and call `stepGame` 10 more times so `quick` finishes. Assert that `state.current` is `null` and the queue still has one entry. Call `stepGame` once more and assert that `drink_water` is running with progress close to 0.52 (the saved 0.5 plus one step).\n3. \"front insertion into an idle game just starts the action\": create a state and queue-front `quick`. Assert that `state.current` is `quick` and the queue is empty."
+  },
+  {
+    "title": "Adding an action ends Wait",
+    "epic": "Queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** makes the queue and Wait cooperate. Two decided rules: Wait is only allowed when the queue is empty and nothing is running, and **adding an action while waiting ends the Wait and the action goes ahead**.\n\nIn the Wait epic, `startAction` throws if you are waiting. That stays as a safety net, so the queue functions must end the Wait *before* they try to start anything.\n\n### Steps\n1. In `src/engine/wait.js`, change `startWait` so it also throws if `state.queue` is not empty.\n2. In `src/engine/queue.js`, import `cancelWait` from `./wait.js`. Call it near the top of both `queueAction` and `queueActionFront`, after the unknown-id check and before anything else changes.\n3. Write the tests below (in `tests/wait.test.js`) and run `npm test`.\n\n### Watch out for\n- This ticket needs the Wait epic (M1) and the previous queue tickets done first.\n- Calling `cancelWait` when you aren't waiting is harmless.\n- An unknown id must **not** end the Wait. Check the id first.",
+    "doneWhen": "Queueing an action, at the end or the front, ends a running Wait, and waiting with something queued throws.",
+    "test": "**Tests to write in `tests/wait.test.js`** (import `queueAction` and `queueActionFront`):\n1. \"queueing ends the wait\": start waiting, call `queueAction` with `drink_water`, and assert that `state.wait` is `null` and the queue has one entry.\n2. \"front insertion ends the wait and starts the action\": start waiting, call `queueActionFront` with `drink_water`, and assert that `state.wait` is `null` and `state.current` has `actionId` \"drink_water\".\n3. \"waiting needs an empty queue\": queue an action, then assert that `startWait` throws.\n4. \"a bad id does not end the wait\": start waiting, assert that `queueAction` with \"no_such_action\" throws, then assert that `state.wait` is still set."
+  },
+  {
+    "title": "Add a bare inventory to the run state",
+    "epic": "Start checks and failures",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** gives the run state a place for the things the player carries. For now it is only a plain object that maps an item id to a count, for example `{ plate: 3 }`. The real inventory design (carrying limit, auto-use, items data) comes from its own design conversation. This is the thin slice the start checks need.\n\n### Steps\n1. In `src/engine/state.js`, add `inventory : {}` to the object `createRunState` returns.\n2. Add the tests below to `tests/state.test.js` and run `npm test`.\n\n### Watch out for\n- An item the player doesn't have is simply missing from the object. Reading it gives `undefined`, and `?? 0` turns that into 0, as you did for saved progress.\n- Create the object inside the function so states stay independent.",
+    "doneWhen": "A new state has an empty `inventory` object, and two states never share one.",
+    "test": "**Tests to write in `tests/state.test.js`:**\n1. \"a new state has an empty inventory\": assert with `assert.deepEqual` that `state.inventory` equals an empty object.\n2. \"two states do not share an inventory\": create two states, set `plate` to 3 in the first, and assert that the second state's inventory is still empty."
+  },
+  {
+    "title": "Add checkRequirements(state, defs, id)",
+    "epic": "Start checks and failures",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** answers \"can this action start right now?\" It returns `null` if it can, or a short piece of text saying why not. In the lenient queue this is the **only** place possibility is checked: when an action reaches the front.\n\n**Only one requirement kind for now:** an action can have a `requires` list, and each entry is `{ item, amount }`, meaning the inventory must hold at least that many. The full action data format is a later design conversation, so treat this as a thin first version.\n\n### Steps\n1. In `tests/testDefs.js`, add a second extra action next to `quick`: `needs_plate`, with `name` \"Needs Plate\", `durationSeconds` 1, `effects` an empty list, and `requires` a list holding `{ item: \"plate\", amount: 1 }`.\n2. Create `src/engine/requirements.js` and export `checkRequirements(state, defs, id)`.\n3. Look up the action. If it has no `requires`, return `null`.\n4. For each requirement, read the count with `state.inventory[item] ?? 0`. If it is less than `amount`, return a short text such as `missing plate` (placeholder wording).\n5. If every requirement is met, return `null`.\n6. Create `tests/requirements.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- This function only *reads*. It never changes the state.\n- It must work for actions that have no `requires` at all, such as `drink_water`.",
+    "doneWhen": "An action with no requirements passes, and Needs Plate passes only when a plate is in the inventory.",
+    "test": "**Tests to write in `tests/requirements.test.js`** (import `testDefs`, `createRunState`, `checkRequirements`):\n1. \"an action without requirements can always start\": `checkRequirements` for `drink_water` returns `null`.\n2. \"a missing item blocks the action\": with an empty inventory, `checkRequirements` for `needs_plate` is not `null`.\n3. \"having the item allows the action\": set `state.inventory.plate` to 1 and assert that it returns `null`."
+  },
+  {
+    "title": "Drop actions that fail to start",
+    "epic": "Start checks and failures",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** teaches `advanceQueue` to deal with entries that can't start. The decided rules: an action that fails is **removed from the queue with no effect**, the failure costs **no game time**, and the player is told through a log line. The next entry is tried straight away, in the same step.\n\n### Steps\n1. In `src/engine/queue.js`, add a small helper `reportFailedAction(state, defs, id, reason)`. For now it adds a log line to the log with `addLog` (from `./log.js`), something like the action's name followed by the reason (placeholder wording). Two later tickets reuse this helper, so keep the logging in this one place.\n2. Change `advanceQueue` so it **loops**: while nothing is running and the queue isn't empty, take the first entry and call `checkRequirements` (from `./requirements.js`). If it returns a reason, call `reportFailedAction` and carry on to the next entry. If it returns `null`, call `startAction` and stop.\n3. Write the tests below and run `npm test`.\n\n### What you should see\nTwo Needs Plate entries in front of a Drink water, with no plates: one `stepGame` call drops both, starts Drink water, and the clock moves by exactly one step.\n\n### Watch out for\n- A `while` loop that never ends is the risk here. Every pass must remove an entry from the queue, so the loop always makes progress.\n- This ticket needs the Text log epic (M1) for `addLog`.",
+    "doneWhen": "Failing entries are dropped and logged without costing time, and the first valid entry behind them starts in the same step.",
+    "test": "**Tests to write in `tests/queue.test.js`** (import `testDefs`; use it as the `defs` in these tests):\n1. \"failed actions are dropped at no cost\": queue `needs_plate` twice and then `drink_water`, with an empty inventory. Call `stepGame` once. Assert that the queue is empty, that `state.current` is `drink_water` with progress close to 0.02, that the clock reads exactly 100, and that the log has two entries (the next ticket merges these).\n2. \"a possible action is not dropped\": set `state.inventory.plate` to 1, queue `needs_plate`, call `stepGame` once, and assert that `needs_plate` is running and the log is empty."
+  },
+  {
+    "title": "Collapse repeated failure lines with a count",
+    "epic": "Start checks and failures",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** when the same failure repeats, the log shows one line with a count instead of the same line again and again. Ten failed Pick Up Plate actions should read as one line, \"... x10\". This is a decided rule.\n\n**How it is stored:** a log entry gets an optional `count` field. The engine stores the number. Writing \"x3\" on screen is the UI's job later.\n\n### Steps\n1. In `src/engine/log.js`, add and export `addCountedLog(state, text)`.\n2. If the **last** entry in `state.log` has exactly the same text and has a `count`, add 1 to its `count` and stop.\n3. Otherwise add a new entry `{ timeMs, text, count: 1 }`, using the clock's current time, and apply the same 200-entry limit as `addLog` (reuse `MAX_LOG_ENTRIES`).\n4. Change `reportFailedAction` in `src/engine/queue.js` to call `addCountedLog` instead of `addLog`.\n5. Update the log assertion in your \"failed actions are dropped\" test (one entry with a count of 2), add the tests below, and run `npm test`.\n\n### Watch out for\n- Only the **last** entry is compared. The same text separated by a different line starts a new entry.\n- Ordinary `addLog` entries have no `count`, and stay that way.",
+    "doneWhen": "Three identical failures give one log entry with `count` 3, and a different line in between starts a new entry.",
+    "test": "**Tests to write in `tests/log.test.js`** (add `addCountedLog` to the imports):\n1. \"repeated lines collapse into a count\": call `addCountedLog` three times with the same text and assert that the log has one entry whose `count` is 3.\n2. \"a different line starts a new entry\": add \"A\", then \"B\", then \"A\" with `addCountedLog`, and assert that the log has three entries, each with a `count` of 1."
+  },
+  {
+    "title": "Add the failed-action pause setting",
+    "epic": "Start checks and failures",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** adds the setting **Auto Pause on Failed Action**. When it is on, a failed action pauses the game through `dangerPause` so the player can look. It is **off by default**, because one broken action shouldn't interrupt a long queue.\n\n**Where settings live:** settings are a third kind of data, separate from run state and meta state. The settings module comes later. For now, a small data file holds the defaults and the engine receives the settings as an extra argument.\n\n### Steps\n1. Create `src/data/defaultSettings.js` and export `defaultSettings`, an object with one field, `autoPauseOnFailedAction`, set to `false`.\n2. In `src/engine/queue.js`, give `advanceQueue` a third parameter `settings`. In `reportFailedAction` (also passing `settings` to it), when `settings.autoPauseOnFailedAction` is true, call `dangerPause` (from `./pause.js`) with the reason `failed:` followed by the action id.\n3. In `src/engine/game.js`, give `stepGame` a third parameter `settings` with `defaultSettings` as its default value (`function stepGame(state, defs, settings = defaultSettings)`), and pass it to `advanceQueue`.\n4. Write the tests below and run `npm test`.\n\n### Watch out for\n- `dangerPause` keeps the **first** reason if the game is already paused, so several failures in one step give one pause.\n- This ticket needs `dangerPause` from the Resource drain epic (M1).\n- Don't store settings in the run state. They don't reset with loops.",
+    "doneWhen": "With the setting off a failed action never pauses the game, and with it on the game pauses with reason `failed:needs_plate`.",
+    "test": "**Tests to write in `tests/queue.test.js`** (import `defaultSettings`):\n1. \"the setting is off by default\": assert that `defaultSettings.autoPauseOnFailedAction` is `false`. Queue `needs_plate` with an empty inventory, call `stepGame` once, and assert that `paused` is false.\n2. \"the setting pauses on a failed action\": do the same, passing `{ autoPauseOnFailedAction: true }` as the third argument of `stepGame`. Assert that `paused` is true and `pauseReason` is \"failed:needs_plate\"."
+  },
+  {
+    "title": "A failed front insertion leaves the running action alone",
+    "epic": "Start checks and failures",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** front insertion starts the new action immediately, so it needs the same start check as queued actions. If the new action can't start, it should be reported as a failure and **the action that is running must not be disturbed**. Otherwise a failed insertion would cancel your work for nothing.\n\n### Steps\n1. In `queueActionFront` (`src/engine/queue.js`), after the unknown-id check and after ending any Wait, call `checkRequirements` for the new action.\n2. If it returns a reason, call `reportFailedAction`, then return **without** cancelling or starting anything.\n3. Give `queueActionFront` a fourth parameter `settings` with `defaultSettings` as its default value, and pass it to `reportFailedAction`.\n4. Write the tests below and run `npm test`.\n\n### Watch out for\n- The check must come *before* `cancelAction`. Once the running action has been cancelled, you can't tell the difference between \"failed\" and \"displaced\".",
+    "doneWhen": "A front insertion that can't start logs a failure and leaves the running action, its progress and the queue exactly as they were.",
+    "test": "**Tests to write in `tests/queue.test.js`:**\n1. \"a failed front insertion changes nothing\": start `drink_water`, step it until its progress is close to 0.5, then call `queueActionFront` with `needs_plate` and an empty inventory. Assert that `state.current` is still `drink_water` with progress close to 0.5, the queue is empty, and the log has one entry.\n2. \"a possible front insertion still works\": repeat it with `state.inventory.plate` set to 1, and assert that `needs_plate` is now running."
+  },
+  {
+    "title": "Add getQueueStacks(state)",
+    "epic": "Queue display helpers",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** produces the list the UI will draw. Neighbouring identical actions are grouped into one entry with a count, so ten queued plate pickups show as one line with \"x10\". This is a decided rule. The queue itself stays a flat list of single actions, and this function only builds the grouped *view*.\n\n**What it returns:** a list where each item is `{ actionId, count, running }`. The running action (if there is one) counts as the first copy of the first stack, and `running` is true for that stack only. Only **neighbours** are merged, so A, A, B, A is three stacks.\n\n### Steps\n1. Create `src/engine/queueView.js` and export `getQueueStacks(state)`.\n2. Build a combined list of ids: the running action's id first (if there is one), then every id in `state.queue`.\n3. Walk through it once. If the current id equals the previous stack's id, add 1 to that stack's count, otherwise start a new stack with count 1. The first stack is marked `running` only if something is actually running.\n4. Create `tests/queue-view.test.js`, write the tests below, and run `npm test`.\n\n### Watch out for\n- It must **not change** the state. It only reads.\n- Nothing running and an empty queue gives an empty list.",
+    "doneWhen": "The function groups neighbouring copies, marks the running stack, and returns an empty list for an empty game.",
+    "test": "**Tests to write in `tests/queue-view.test.js`:**\n1. \"neighbours are stacked\": create a state and set `current` by hand to `{ actionId: \"a\", progress: 0.2 }` and `queue` to entries for \"a\", \"a\", \"b\", \"a\". Assert with `assert.deepEqual` that the stacks are `a` x3 running, `b` x1, `a` x1.\n2. \"an idle game with a queue has no running stack\": set `current` to `null` and the queue to \"a\", \"a\". Assert that there is one stack, `a` x2, with `running` false.\n3. \"an empty game has no stacks\": a new state returns an empty list."
+  },
+  {
+    "title": "Add cancelStackEntry(state, stackIndex)",
+    "epic": "Queue display helpers",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** cancels one stack from the display. The decided rule: cancelling a stack cancels its **last** copy, so the first copy (which is running, or next up, and holds the progress) is never disturbed. When only one copy is left in the *running* stack, cancelling it is the normal \"cancel the running action\" and keeps its progress.\n\n### Steps\n1. In `src/engine/queueView.js`, add and export `cancelStackEntry(state, stackIndex)`.\n2. Use `getQueueStacks` to check `stackIndex` is a whole number for an existing stack, and throw an error if not.\n3. Work out the position of the stack's **last** copy in the combined list (running action first, then the queue): add up the counts of all stacks up to and including this one, minus 1.\n4. If that position is 0 and something is running, call `cancelAction`. Otherwise convert it to a queue position (subtract 1 when something is running) and call `cancelQueued`.\n5. Write the tests below and run `npm test`.\n\n### Watch out for\n- Don't assume something is running. With nothing running, combined position 0 is already queue position 0.\n- Reuse `cancelAction` and `cancelQueued` instead of changing the state yourself.",
+    "doneWhen": "Cancelling a stack of three removes one copy, the last; cancelling a single running copy saves its progress; bad stack numbers throw.",
+    "test": "**Tests to write in `tests/queue-view.test.js`** (import `cancelStackEntry` and, for progress checks, the `closeTo` helper):\n1. \"cancelling a stack removes its last copy\": with `current` \"a\", queue \"a\", \"a\", \"b\", cancel stack 0. Assert that the queue's ids are now \"a\", \"b\" and `current` is untouched.\n2. \"cancelling a single running copy saves its progress\": use `defs`, start `drink_water`, step it 25 times, cancel stack 0, and assert that `state.current` is `null` and `partialProgress.drink_water` is close to 0.5.\n3. \"cancelling a queued stack\": with nothing running and queue \"a\", \"b\", \"b\", cancel stack 1 and assert that the ids left are \"a\", \"b\".\n4. \"bad stack numbers throw\": assert that -1 and an index past the end throw."
+  },
+  {
+    "title": "Document the queue in docs/state.md",
+    "epic": "Queue",
+    "milestone": "M2: Core systems",
+    "labels": [],
+    "description": "**What this does:** brings `docs/state.md` up to date with the queue work, so you can look things up later instead of reading code.\n\n### Steps\n1. In `docs/state.md`, add lines for the new fields:\n   - `queue`: the entries waiting behind the running action, next first. Each entry is `{ actionId }`. See `docs/queue.md`.\n   - `inventory`: item ids mapped to counts. Placeholder until the inventory design is done.\n2. Update the `log` line: entries may also carry a `count`, used to collapse repeated failure lines.\n3. Update the `current` line: the running action, with its progress as a fraction.\n4. Add one sentence saying settings (such as Auto Pause on Failed Action) are **not** part of run state. They come from `src/data/defaultSettings.js` for now.\n5. In `docs/data-files.md`, add `defaultSettings.js` and its one field, and mention that actions may have an optional `requires` list of `{ item, amount }`.\n6. Commit the docs along with the code.\n\n### Watch out for\n- Check each field name against the real files. A doc that disagrees with the code is worse than no doc.\n- If `docs/data-files.md` does not exist yet, the last ticket of the Text log epic creates it. Do this ticket after that one.",
+    "doneWhen": "`docs/state.md` lists `queue` and `inventory`, and `docs/data-files.md` mentions `defaultSettings.js` and the `requires` list."
+  }
+]
