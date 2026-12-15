@@ -1,5 +1,7 @@
 # Time and Action Model
 
+The queue itself (adding, cancelling, stacking, failing, consumption) is covered in `queue.md`.
+
 ## Core rules
 
 1. **[Decided]** Game time passes only while an action is running. Wait counts as an action. There is no time pressure otherwise.
@@ -17,26 +19,31 @@
 - **[Decided]** Progress is stored as a **fraction (0 to 1)**, not seconds, so familiarity changing an action's duration mid-action does not break it.
 - **[Decided]** Partial progress is **ephemeral by default**: cleared when the loop ends or when the player leaves the location. **Persistent** actions are the exception (for example, reading a book resumes in a later loop; pushing a box across the room resets). See `locations-and-persistence.md`.
 - **[Decided]** Familiarity is earned only on true completion, so cancelling cannot be exploited.
-- **[Open]** What exactly cancelling does to the rest of the queue. Earlier proposal: clear everything behind it. Revised proposal: remove only the cancelled action plus anything that becomes invalid. Neither is confirmed. First topic of the queue conversation.
+- **[Proposed]** Cancelling the running action leaves the rest of the queue alone and the next entry starts. Cancelling a queued entry removes only that entry. Nothing "becomes invalid", because anything that cannot run simply fails at its own start. This replaces the earlier open question about clearing everything behind a cancelled action.
+- **[Proposed]** An action that runs out of items partway through stops and keeps its progress, like a cancel (see `queue.md`).
 
 ## Queue
 
-- **[Decided]** The player can queue actions and add them to the **front or the end** of the queue.
-- **[Decided]** Inserting at the front pauses the current action with its progress saved. **[Proposed]** (it follows from the cancel rule)
-- **[Decided]** The player can edit the queue while paused.
+Full detail is in `queue.md`. In short:
+
+- **[Decided]** The queue is **lenient**: anything visible can be queued, and possibility is checked only when the action starts.
+- **[Decided]** The player can add actions to the **front or the end** of the queue, and can edit the queue while paused.
+- **[Decided]** Inserting at the front makes the new action the running action immediately. The previous running action keeps its progress and becomes the first queued entry.
+- **[Decided]** Neighbouring identical entries are shown stacked (x2, x3, x4). Cancelling a stack cancels its last copy.
+- **[Decided]** An action that cannot start is removed with no effect, costs no game time, and is reported in the log (with a count when it repeats).
 - **[Decided]** The player can set an action to **auto-cancel just before completion** ("priming"), so it can be finished later in the scene.
   - It stops at a fixed point one small step before completion.
   - It leaves the queue when it stops, but its saved progress remains. The player re-adds it to finish it.
   - Priming earns no familiarity until the action truly completes.
-- **[Decided]** Leaving a location clears the queue.
+- **[Decided]** Leaving a location generally clears the queue. **[Open]** exception for travel routes (see `queue.md`).
+- **[Decided]** Drag-and-drop reordering is not planned for now.
 
 ## Wait
 
 - **[Decided]** Wait is an action that **accelerates time passage the longer it runs**.
 - **[Decided]** Wait is only allowed in an **otherwise empty queue**.
-- **[Decided]** Wait ends when the player cancels it, when a warning fires, or when a narrative event interrupts it. Warnings and narrative events end it through `dangerPause` (see below).
+- **[Decided]** Wait ends when the player cancels it, when a warning fires, when a narrative event interrupts it, or when the player **adds an action** (the Wait ends and the action begins). Warnings and narrative events end it through `dangerPause` (see below).
 - **[Proposed]** Because Wait cannot share the queue with other actions, the earlier rule "the speed-up resets when another action completes" no longer applies. Every Wait starts at normal speed.
-- **[Open]** If the player adds an action while a Wait is running: block it, or cancel the Wait and start the action. Leaning toward cancelling the Wait, since the intent is obvious.
 - **[Proposed]** The ramp curve and cap live in a data file, so they can be tuned without code changes. The current table (normal speed, 2x after 5 s, 5x after 15 s, 10x after 30 s) is a **[PLACEHOLDER]**.
 - **[Proposed]** Wait is available everywhere and earns no familiarity.
 
@@ -46,10 +53,11 @@
 - **[Decided]** The game auto-pauses when the browser tab loses focus and shows a clear "Paused" indicator.
 - **[Proposed]** The pause key overrides the browser's default behavior of activating the focused button with spacebar.
 - **[Proposed]** Keys route through an input module mapping key codes to named commands, so the default can change or be rebound later.
-- **[Decided]** There is a shared **`dangerPause`** function, called whenever something significant happens that the player needs a moment to react to: the low-resource warning now, narrative events later.
-- **[Proposed]** `dangerPause` pauses the game, records a short reason in `pauseReason` (for example `warning:water`), ends any running Wait, and writes an optional message to the log. If the game is already paused, the first reason is kept.
+- **[Decided]** There is a shared **`dangerPause`** function, called whenever something significant happens that the player needs a moment to react to: the low-resource warning now, narrative events later, and (if the setting is on) a failed action.
+- **[Proposed]** `dangerPause` pauses the game, records a short reason in `pauseReason` (for example `warning:water` or `failed:repair`), ends any running Wait, and writes an optional message to the log. If the game is already paused, the first reason is kept.
 - **[Proposed]** A player pause (spacebar) is not a danger pause and leaves the reason empty. Unpausing clears any reason.
 - **[Decided]** The low-resource auto-pause is on by default. Eventually a setting will allow turning it off. Wait also triggers it.
+- **[Decided]** **Auto Pause on Failed Action** is a separate setting. **[Proposed]** default off, because one broken action should not interrupt a long sequence.
 - **[Decided]** Once there is a UI, a low resource should stand out (for example flashing once it is low).
 - **[Proposed]** Flashing respects accessibility: honor the player's reduced-motion preference and offer a non-flashing highlight.
 
@@ -57,23 +65,22 @@
 
 - **[Proposed]** `stepGame` does the following, in order, and does nothing at all if the game is dead or paused:
   1. Move the clock forward one step.
-  2. Advance the running action (it may finish and apply its effects).
-  3. Advance the Wait timer, if waiting.
-  4. Drain resources.
-  5. Replenish resources from inventory items (see `inventory-and-items.md`).
-  6. Check warnings (may call `dangerPause`).
-  7. Check death (may call `killPlayer`).
+  2. If nothing is running, start the next queue entry. Entries that cannot start are dropped and logged at no cost, and this repeats until one starts or the queue is empty.
+  3. Advance the running action: pay any consumption marks crossed (stop the action if the items are missing), advance progress, and on completion apply effects and consume completion items.
+  4. Advance the Wait timer, if waiting.
+  5. Drain resources.
+  6. Replenish resources from inventory items (see `inventory-and-items.md`).
+  7. Check warnings (may call `dangerPause`).
+  8. Check death (may call `killPlayer`).
+- **[Proposed]** Starting the next entry at the top of the step means an action that finishes or stops on one step hands over to the next one on the very next step with no idle gap, and the first action of an idle queue gets progress on the step it starts.
 - **[Open]** Whether replenishing happens before the death check, so an item can save the player on the step a resource hits zero. Proposed: yes.
 
 ## Prerequisites
 
 - **[Decided]** Some actions have prerequisites. You cannot eat bread without bread, even with 1 bread and the action queued 9 times.
-- **[Decided]** Prerequisites are declared in each action's data (what it requires, consumes, produces), so queue-time validation can be added later without changing the data format.
-- **[Open]** The queue validation logic, including what happens when cancelling an action that others depend on. Three options are on the table:
-  - **A. Strict:** refuse to add an action that would be impossible after everything ahead of it finishes. Needs a projected picture of the queue and re-checking on front insertion or cancelling.
-  - **B. Lenient:** allow anything; check only when an action is about to start; if it fails, skip it, log why, and `dangerPause`.
-  - **C. Lenient engine plus a hint:** behave like B, and later let the UI mark queued items that look impossible, without ever blocking.
-- **[Proposed]** Recommendation: C, built in stages (B in M2, the hint later). Not yet confirmed. Items are consumed on completion, not on start.
+- **[Decided]** Prerequisites are declared in each action's data (what it requires, consumes, produces).
+- **[Decided]** Prerequisites are checked **only when the action is about to start** (the lenient option). The strict option (refuse to queue anything that would be impossible) was rejected because queueing in anticipation matters more. A UI hint that marks queued items that look impossible stays possible later, without ever blocking.
+- **[Decided]** Items are consumed **on completion** when an action uses one of an item, and **periodically during the action** when it uses a larger quantity. See `queue.md`.
 
 ## Tick loop (how time advances)
 
