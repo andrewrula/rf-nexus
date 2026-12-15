@@ -2,7 +2,7 @@ import { createClock } from "./clock.js";
 
 export function createRunState(needs){
     const resources = {};
-    for(const[id,max] of Object.entries(needs)) {
+    for(const[id] of Object.entries(needs)) {
         resources[id] = needs[id].max
     };
     return {        
@@ -12,6 +12,7 @@ export function createRunState(needs){
         partialProgress : {},
         log : [],
         status : "running",
-        paused: false
+        paused: false,
+        warned: {}
     }
 }  
