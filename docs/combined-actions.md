@@ -7,11 +7,29 @@ Groups of actions that are frequently taken together (gathering a set of supplie
 ## Decisions
 
 - **[Decided]** The game gets Combined Actions eventually, but not in M2.
+- **[Decided]** The tutorial has a large combined action, and a shorter one is expected to be among the first the player finds (see below). That makes it doubtful that the feature can be left out of 1.0. **[Open]** Confirm.
 - **[Decided]** A Combined Action **expands at queue time** into its component actions. The queue receives ordinary actions, so stacking, failure, cancelling, partial progress, consumption and familiarity all work with no special cases.
 - **[Decided]** A component can be included even if it is **not visible or possible yet** at queue time, as long as it is expected to be by the time it runs. Example: "Gather Resources" includes "Open Locker" then "Grab Data Disk", even though Grab Data Disk has no button until the locker is open.
 - **[Decided]** Group visibility is hidden until the component actions have been done a number of times.
 - **[Decided]** Components can be added conditionally (for example batteries from a hidden cache the player knows about).
 - **[Decided]** A time discount beyond normal familiarity is wanted, but is a later development.
+
+## Design goals
+
+- **[Decided]** Combined Actions must be flexible and able to absorb additional sub-actions as the game goes on.
+- **[Decided]** They should feel seamless to the player.
+- **[Decided]** They should not require endless maintenance from you.
+- **[Open]** How to decide what belongs in a Combined Action, and how to identify combined-action loops.
+- Possible later step: ask Shadow Sound about their thinking while developing.
+
+## Early Combined Actions
+
+- **[Decided]** A large tutorial combined action runs through the opening area. The current idea:
+  Wake Up, Use Injector, Focus, Enter Door Code, Go to Control Room, Activate Terminal, Vent Oxygen, Close Vents, Disable Alarm.
+- **[Decided]** A shorter one is expected to be among the first the player finds: enter the door code, go into the control room and activate fire suppression.
+- **[Open]** How the two relate. Is the short one a piece of the big one, or are they separate?
+- **[Open]** How the group is unlocked and shown. Knowledge of the door code could decide whether the early steps are included.
+- See `first-playable-content.md`.
 
 ## Two kinds of condition
 

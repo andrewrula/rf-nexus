@@ -48,13 +48,15 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
   - **learned codes**
   - **knowledge of the station**, which may eventually be rendered as a simple map
   - **knowledge of how to do certain things** (for example, how to fix a machine)
+- **[Decided]** Completed actions carry over the knowledge they gave, but **not changes to the world state**. Example: the player remembers the control room door code, but the door is locked again when the next loop starts.
 - **[Decided]** The player does not simply start loops with more things. The hard reset to having nothing, and resetting everything in the loop, is important. (This includes the inventory; see `inventory-and-items.md`.)
 - **[Decided]** Loop conditions change only through specific narrative moments.
+- **[Decided]** Knowledge can change how things are shown. Example: the Check Label action permanently renames the "Injector" to "Healing Nanites", and on the next loop the label is already checked. It is also the first, simple tutorial for how knowledge works. See `first-playable-content.md`.
 - **[Proposed]** Knowledge is stored in meta state as simple named entries (for example `knows_airlock_code`, `knows_repair_pump`).
 - **[Proposed]** Knowledge is learned by completing actions ("learn" is one more kind of action effect).
 - **[Proposed]** Knowledge slots into prerequisites. An action can require items and can also require knowledge.
 - **[Proposed]** The station map is a view over knowledge. Each location and connection the player has learned counts as a known fact, so the map needs no new engine concepts.
 - **[Proposed]** Every loop starts from a fixed template. Only narrative moments modify it, so there is no generic starting-bonus system to build.
-- **[Open, deferred by you]** When the player lacks a piece of knowledge, is the action **unavailable** (hidden or locked) or **available but impractical** (for example very slow, or with a chance of failing)? Locking is simpler and gives clearer progression. Blind attempts are more flavorful but add systems. Both could be used for different kinds of knowledge.
-- **[Open]** What the meta state should hold overall. Queued as its own design conversation.
+- **[Open, deferred by you]** When the player lacks a piece of knowledge, is the action **unavailable** (hidden or locked) or **available but impractical** (for example very slow, or with a chance of failing)? Locking is simpler and gives clearer progression. Blind attempts are more flavorful but add systems. Both could be used for different kinds of knowledge. (Break Down Door is a possible example of "available but impractical".)
+- **[Open]** What the meta state should hold overall. Queued as its own design conversation. Candidates now include which resources have been revealed, and which actions the player has hidden.
 - **[Open]** Narrative moments (triggers and effects) need their own design doc.
