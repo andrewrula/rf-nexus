@@ -27,7 +27,7 @@ Groups of actions that are frequently taken together (gathering a set of supplie
 - **[Decided]** A large tutorial combined action runs through the opening area. The current idea:
   Wake Up, Use Injector, Focus, Enter Door Code, Go to Control Room, Activate Terminal, Vent Oxygen, Close Vents, Disable Alarm.
 - **[Decided]** A shorter one is expected to be among the first the player finds: enter the door code, go into the control room and activate fire suppression.
-- **[Open]** How the two relate. Is the short one a piece of the big one, or are they separate?
+- **[Open]** How the two relate. The choices are: (A) the short one is a separate group that sits inside the big one, which needs groups inside groups; (B) it is the same group at an earlier stage, starting small and growing as the player learns more; (C) they are two independent groups.
 - **[Open]** How the group is unlocked and shown. Knowledge of the door code could decide whether the early steps are included.
 - See `first-playable-content.md`.
 

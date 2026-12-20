@@ -12,9 +12,10 @@ These are the planned design sessions, roughly in the order to hold them.
 | 2 | **UI tick loop and compatibility** | Next | Frame cap and steps-per-frame cap values; auto-pause on blur versus tab visibility; behavior at Wait's top speed; low-end devices; accessibility (reduced motion, flashing); Electron and Steam later. Goals: performance, maintainability, broad compatibility |
 | 3 | **Inventory and auto-use** | Queued | Auto-use trigger; replenish before the death check; multi-use items; how items are gained; how the carrying limit is defined (total, per item, weight); what the player sees |
 | 4 | **Action data format** | Queued, now bigger | What an action can declare: location, persistence, familiarity group and floor class, visibility, start requirements, consumption (on completion or spread over progress, number of payments), production, effect types (restore, move, learn, add item, set world flag, unlock another action, rename), failure and stall text, text variants. Also Combined Action components with `includeIf` |
-| 5 | **Locations and movement** | Queued | Layout, connections, the two proof-of-concept locations, how movement actions are defined, what a map needs, **how travel routes survive "leaving a location clears the queue"**, where world flags live |
+| 5 | **Locations and movement** | Queued. Start with the tutorial area; the rest of the station is not determined yet | Layout, connections, the two proof-of-concept locations, how movement actions are defined, what a map needs, **how travel routes survive "leaving a location clears the queue"**, where world flags live |
 | 6 | **Meta state** | Queued | What it should hold; where persistent partial progress lives; its shape in a save |
 | 7 | **Saving** | Queued | One slot first; export/import timing; what happens to a save on death; slot design |
+| 8 | **Resource needs** | Wanted soon. Behavior and reveal are covered in one discussion | How water, food and air differ from each other: drain, replenishing, warnings, hiding and reveal, and how each ties to rooms or the player |
 
 ## Decisions made recently
 
@@ -23,9 +24,41 @@ These are the planned design sessions, roughly in the order to hold them.
 | Loop opening | Wake with a loud alarm; a large fire is away from the pathways and burns oxygen |
 | Impalement | Probably not, to avoid a dark tone |
 | Glitch | A nanite swarm inside the player; very weak at first, so only available at a terminal |
-| Herensoge | A ship and metaphysical being in this world |
-| Check Label | Permanently renames the injector to "Healing Nanites" |
-| Hidden resources | Hidden at first; air is revealed once it is clear the fire is burning off the oxygen, and stays visible on later loops |
+| Herensoge | A ship and metaphysical being in this world. Its role will be worked out much later |
+| Hidden resources | All resources (air, water, food) are hidden at first. Air is revealed a set time after loop start and stays visible on later loops |
+| Fire and air | The fire makes the air drain much faster; putting it out restores the basic rate |
+| Venting | Removes the oxygen from the fire room, which puts out the fire. The control room is sealed. An air recycler refills the room gradually |
+| Door code | Found in the control room terminal; persistent |
+| Grab Injector | Deprecated; the injector starts in the player's hand |
+| Check Label | Permanently renames the injector to "Healing Nanites", then goes away. Look Around is a one-time action |
+| Focus | After Use Injector; gives hints based on what the player has not done yet |
+| Hiding actions | A minimized "Hidden Actions" section; each action can be unhidden |
+| Glitch upgrades | Glitch absorbs nanites and functions at terminals; a major progression that unlocks areas. Upgrades persist, and the absorbed nanites are gone from the world on later loops |
+| Air | Two layers: room air, used first, and a very small personal stockpile (holding your breath). A suit could expand it later |
+| Rooms and air | Each room has its own air supply; some areas have none; stable locations have an air recycler |
+| No air at all | The player dies when both room air and personal air are gone |
+| Personal air refill | Refills from the room's air at a rate to be set; a full bar lasts about a minute at base |
+| Persistent world changes | A general mechanism: absorbing nanites removes them from later loops and changes areas, generally for the better |
+| Absorb Nanites | A normal action with effects; each absorption is a meta-state flag (for example `hasNaniteUpgrade1`) checked when a loop starts |
+| Suit | Only raises the personal air maximum; it does not give the room air |
+| Recyclers | Damaged or disabled ones can be turned on by actions, each handled individually by narrative situation |
+| Need urgency | Air is the most urgent; food is the least urgent and least accessible |
+| Water and food | Tie to resources in the inventory, not to rooms |
+| Time to running out | A readout based on current supplies |
+| Knowledge flags | The list lives in meta state |
+| Station layout | Not determined beyond the tutorial area; tutorial area first |
+| Tutorial area | The burning room, the control room and a few small vent areas. All have air at the start; only the control room has a consistent supply before the fire goes out |
+| Time-to-running-out readout | Includes items used automatically; available on any resource as a hover tooltip |
+| Wake-up room | The burning room. The vents are joined to it and share its air, for now |
+| Hatch | The player goes through a hatch to the control room, marking a switch of air supply |
+| Control room air | A working recycler that outpaces the drain |
+| Recovering the fire room's air | An action in the control room re-enables the fire room's recycler, so the air recovers gradually |
+| Personal air refill | Automatic, drawn in from room air |
+| Air warning | Triggers off the personal stockpile, uses the existing auto-pause; color, log and pause at about the same time; extra caution in the tutorial |
+| Terminal actions | Many; some give knowledge, a text hint, or a world change |
+| One-time actions | Once ever |
+| Injector | Not an inventory item; narrative only. Check Label first is optional |
+| Second-loop action | A player-chosen action that writes a text log explaining the loop |
 | Knowledge versus world state | Knowledge carries over; world changes (such as an unlocked door) do not |
 | Vent route | Stays after the code is learned |
 | Old actions | Kept until the player hides them |
@@ -73,15 +106,17 @@ These are the planned design sessions, roughly in the order to hold them.
 
 | Item | Notes |
 |---|---|
-| **Hidden resources** | Whether water and food are hidden too. Whether an event a set time after loop start reveals air and its drain rate. Where the revealed flag is stored (proposed: meta state). |
-| **Fire and air** | Whether the fire raises the air drain while it burns, and whether venting oxygen costs the player air. |
-| **Focus** | May only unlock the next action. Whether it also gives hints about areas that could progress. |
+| **Hidden resources** | What reveals water and food (current guess: shortly after the tutorial rooms end). Where the revealed flags are stored (proposed: meta state). The reveal time is a placeholder. |
+| **Air bar caution color** | Whether the bar shows a caution color while the drain is atypical. |
+| **Focus** | May only unlock the next action. The hint list and how hints are chosen. |
 | **Break Down Door** | Extremely long duration as a hint that it is a bad idea, or something else. |
-| **Glitch's strength** | How Glitch recovers, and when it can speak away from a terminal (radio, anywhere). |
-| **Herensoge** | How it appears in the opening. |
-| **Combined Actions** | How the short "code, control room, fire suppression" one relates to the large tutorial one. Whether 1.0 can do without them. How a combined action unlocks. |
-| **Order of the opening** | Focus, Grab Injector and Use Injector. |
-| **Hidden actions** | Where hiding is stored, and whether a hidden action can be shown again. |
+| **Glitch upgrades** | Whether upgrades are knowledge entries or their own meta-state structure. What the first upgrades are. Whether Glitch can ever speak away from a terminal. |
+| **Persistent world changes** | Exact flag names and how the flags are applied when each loop's world is built. |
+| **Hatch and door** | Whether the hatch is the same way into the control room as the coded door, or the end of the vent route. |
+| **Recycler step** | Whether re-enabling the fire room's recycler is a step inside the tutorial combined action (near Close Vents), or a separate action. |
+| **Air numbers** | Recycler refill rate and personal stockpile refill rate (both placeholders), and per-location air and recycler state in the run state. |
+| **Combined Actions** | How the short "code, control room, fire suppression" one relates to the large tutorial one. Whether 1.0 can do without them. How a combined action unlocks. Options A, B and C are in `combined-actions.md`. |
+| **Hidden actions** | Where hiding is stored (probably meta state or settings). |
 | **Knowledge-dependent names** | How the data lets a name (such as the injector) change once a label is checked. |
 
 ## Open items from the queue conversation

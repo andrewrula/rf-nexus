@@ -7,14 +7,21 @@
 - **[Decided]** Moving between locations is done by specific **movement actions**. Movement is an ordinary action with a duration, so time still passes only through actions.
 - **[Proposed]** Each action definition declares where it can be done. The UI shows only the actions available in the current location.
 - **[Decided]** The loop starts in a burning room (see `first-playable-content.md`).
-- **[Decided]** Places now mentioned: the room where the player wakes, a control room behind a coded door (with a terminal), a vent route to the control room, and a boss's desk (location not given).
+- **[Decided]** Places now mentioned: the room where the player wakes, a control room (sealed off from the fire area, behind a coded door, with a terminal that holds the door code), a vent route to the control room, and a boss's desk (location not given).
 - **[Proposed]** Earlier station layout (not confirmed, and to be revisited against the burning room opening):
   - **Sleeping quarters**, where the character wakes with no memory (is this the burning room?)
   - **Corridor**, a hub connecting the rest
   - **Galley**, for food and water
   - **Life support room**, tied to the air supply
 - **[Decided]** The first playable proof of concept needs at least two locations joined by a movement action.
+- **[Decided]** The **tutorial area** has the burning room, the control room, and a **few small areas in the vents** to navigate through.
+- **[Decided]** All of these rooms have air at the start. Only the **control room** has a consistent air supply before the fire goes out.
+- **[Decided]** The room the player wakes in **is** the burning room (the fire room).
+- **[Decided, for now]** The small vent areas are **joined to the fire room** and **share its air**.
+- **[Decided, for now]** The player goes through a **hatch** to reach the control room. This marks that they are switching air supplies.
+- **[Open]** Names for the rooms, and how the vent areas connect. Whether the hatch and the coded door are the same way into the control room.
 - **[Open]** The detailed location and movement design (how locations connect, what a map needs). Queued as a design conversation. See `open-questions.md`.
+- **[Decided]** The layout beyond the tutorial area is **not determined yet**. The tutorial area is designed first, and the rest of the station comes after.
 
 ## What resets, what persists
 
@@ -23,14 +30,23 @@
   - **Ephemeral** partial progress clears when the loop ends and when the player leaves the location.
   - **Persistent** partial progress survives both leaving a location and the loop ending. Example: reading a book can be resumed in a later loop with no loss. Pushing a box across the room is ephemeral and resets.
 - **[Decided]** The first couple of loops include several persistent actions that teach the player how things are done: learning the control room door code, learning to use the control room computers, and bypassing their security.
+- **[Decided]** The exception to "world changes do not carry over" is **absorbed nanites**. The nanites Glitch absorbs at a terminal no longer exist in the world on later loops, so some world-state changes persist (see `familiarity-and-knowledge.md`).
+- **[Decided]** This is a **general mechanism**. Some of the nanites are causing problems elsewhere on the station, so absorbing them (and so removing them from later loops) makes things in those areas work differently, generally better. This is one way the game opens up more to the player.
+- **[Decided]** Each one is stored as a **data flag** in meta state (for example `hasNaniteUpgrade1`). When a loop starts, the game checks which flags are present or absent to decide what changes the new world needs.
+- **[Decided]** The list of these flags lives in **meta state**.
+- **[Open]** Exact flag names and how they are applied when a new loop's world is built.
+- **[Decided]** Each room has its own air supply, and some areas have none (see `survival.md`). Most stable locations have an air recycler.
 - **[Decided]** Partial progress is kept across the loop depending on whether the action is persistent. Completed actions carry over the **knowledge** gained, but **not changes to the world state**. Example: the player remembers the door code, but the door is locked again at the start of every loop.
 - **[Decided]** The vent route stays available after the player knows the code. It is a simple pathway for now and can get more actions later.
 - **[Decided]** Leaving a location clears the queue.
 - **[Decided]** The game warns before leaving would discard ephemeral progress, with a "don't ask again" checkbox (also in settings).
 - **[Decided]** Primed (auto-cancelled) ephemeral actions disappear when the player leaves the location.
 - **[Open]** Where persistent partial progress is stored. The run state's `partialProgress` resets each loop, so persistent progress needs a home in meta state. Part of the meta state conversation.
-- **[Decided]** Actions are kept until the player chooses to **hide** them. The game does not take options away until it is obvious they are not useful (no need to break down a door once you have the key). The player gets a toggle to hide an action.
-- **[Open]** Where hidden actions are remembered. It is probably meta state, or settings, since hiding should survive loops. Whether hidden actions can be shown again.
+- **[Decided]** Actions are kept until the player chooses to **hide** them. The game does not take options away until it is obvious they are not useful (no need to break down a door once you have the key).
+- **[Decided]** A hidden action stays hidden. Hidden actions are listed in a **"Hidden Actions" section** that starts minimized and can be expanded with a click. Each action has an **unhide** option that lets it rejoin the other actions.
+- **[Open]** Where hidden actions are remembered. Since they stay hidden, it is probably meta state or settings.
+- **[Decided]** Some actions are **one-time** and go away by design once done (Check Label, Look Around). This is different from hiding, which is the player's choice. See `first-playable-content.md`.
+- **[Open]** Whether one-time means once per loop or once ever.
 
 ## State is split into three kinds
 

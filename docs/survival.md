@@ -11,16 +11,36 @@
 
 - **[Decided]** The loop opens with a large fire and a loud alarm (see `first-playable-content.md`).
 - **[Decided]** The fire is away from the pathways. It is **not** an immediate danger to health. Its danger is that it burns off the oxygen, so the threat is to the **air** need.
-- **[Decided]** Putting out the fire is part of the tutorial: venting oxygen puts it out, and closing the vents lets the oxygen recirculate.
-- **[Open]** Whether the fire raises the air drain while it burns. The "drain rates stay adjustable by game state" hook below would allow it.
-- **[Open]** Whether venting the oxygen also costs the player air, and for how long.
+- **[Decided]** While the fire burns, the **air drain is much faster**. Putting the fire out returns it to the basic rate. This is the first real use of the "drain rates stay adjustable by game state" hook below.
+- **[Open]** The bar for air could show a caution color while the drain rate is atypical.
+- **[Decided]** Putting out the fire is part of the tutorial: venting oxygen removes all the oxygen from the room with the fire, which puts it out. The control room is sealed off from that area.
+- **[Decided]** Closing the vents lets the oxygen recirculate, and the room then **refills gradually** through an air recycler on the station.
+- **[Decided]** The **control room** has a **working recycler** that can outpace the air drain, which is why it has a consistent supply before the fire is out.
+- **[Decided]** There will probably be an action in the control room to **re-enable the air recycler** for the fire room. The fire room then recovers its air supply as the recycler works.
+- **[Decided]** Air exists in **two layers**: the **air in the room**, and a **personal stockpile** that is very small and represents holding your breath. The player uses the room's air **before** the personal stockpile.
+- **[Decided]** **Each room has its own air supply.** Some parts of the station have **no air**, which is a primary challenge to overcome. Most stable locations have their own **air recycler**.
+- **[Decided]** The air in the player's current room is **always the air used, if it exists**. The personal stockpile is a secondary source. If both are empty, the player **dies**.
+- **[Decided]** The personal stockpile **refills from the room's air** at a set rate. The rate is **[PLACEHOLDER]**. At base, a full personal air bar should last about a minute.
+- **[Decided]** The personal stockpile refills **automatically**. If the player is in a room with air and the stockpile is not full, air is "drawn in" naturally over time.
+- **[Decided]** A suit with a built-in air supply only raises the player's **maximum** personal air. It does **not** provide air to the room.
+- **[Proposed]** Each location carries its own air amount and recycler rate in the run state, so the whole station is reset each loop. This is a new kind of per-location state, which the locations conversation needs to cover.
+- **[Decided]** Whether an area can be given air depends on the area. There will be actions to, for example, **turn on an air recycler** in an area where it was damaged or disabled. Each damaged recycler is handled **individually**, based on the narrative situation.
+- **[Open]** How fast each recycler refills a room.
 
 ## Hidden resources
 
-- **[Decided]** Resources are hidden at first. The air counter is revealed once it becomes clear that the fire is burning off the oxygen. From then on it stays visible, **including on later loops**.
-- **[Open]** An event could trigger the reveal when a certain amount of game time has passed since the loop started. The counter would show the current drain rate.
-- **[Open]** Whether water and food are also hidden at first, or only air.
+- **[Decided]** **All** resources (air, water and food) are hidden at first, until they become more relevant. Air is revealed once it becomes clear that the fire is burning off the oxygen. From then on it stays visible, **including on later loops**.
+- **[Decided]** The reveal is triggered by a certain amount of game time having passed since the loop started. The counter shows the current drain rate. The amount of time is a **[PLACEHOLDER]**.
+- **[Open]** What triggers the reveal of water and food. The current guess is shortly after the tutorial rooms end.
 - **[Proposed]** Which resources have been revealed is remembered across loops, so it belongs in meta state, not run state. Each need would carry a flag saying whether it starts hidden.
+
+## How the needs differ
+
+- **[Decided]** **Air** is the most urgent need.
+- **[Decided]** **Food** is the least urgent, and the least readily accessible.
+- **[Decided]** Water and food tie to **resources in the inventory**, not to rooms. Air is the one that ties to rooms.
+- **[Decided]** The player gets a **"time to running out"** readout, based on their current supplies. It is available on **any resource**, shown in a **hover tooltip**.
+- **[Decided]** A full comparison of water, food and air (drain, replenishing, warnings, hiding and reveal) is a planned design conversation. See `open-questions.md`.
 
 ## How each need is defined
 
@@ -41,10 +61,14 @@
 - **[Proposed]** The warning threshold for each need lives in its data entry, so the setting only needs to flip one on/off flag.
 - **[Proposed]** A need warns once per drop. It can warn again only after rising back above its threshold.
 - **[Decided]** Once there is a UI, a low resource should visibly stand out (for example flashing).
+- **[Decided]** The **air warning triggers off the personal stockpile** and uses the existing low-resource auto-pause.
+- **[Decided]** The caution color, the log line and the auto-pause should all trigger at **roughly the same time**.
+- **[Decided]** In the tutorial area the player gets **more explicit caution**, probably through log lines and through the air resource appearing where it did not exist before.
 
 ## Replenishing
 
 - **[Decided]** Items in the inventory that can fill a resource are used automatically by default. See `inventory-and-items.md`.
+- **[Decided]** The "time to running out" readout **includes items that will be used automatically**. Example: personal water with 30 seconds left plus 5 minutes' worth of water bottles shows **5:30**.
 
 ## Death causes
 
