@@ -13,6 +13,7 @@ test("Newly created state has desired shape", () => {
     assert.equal(testState.resources.water,100)
     assert.equal(testState.paused, false)
     assert.deepEqual(testState.warned, {})
+    assert.equal(testState.wait,null)
 })
 
 test("State is plain data with no functions", () => {

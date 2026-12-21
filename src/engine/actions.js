@@ -17,6 +17,9 @@ export function startAction(state, defs, id){
    if (state.current != null){
         throw new Error ("Error: Action already queued")
    }
+   if (state.wait != null){
+        throw new Error ("Error: Currently Waiting. Cancel Wait action first.")
+   }
    else state.current = {
     actionId: id,
     progress: state.partialProgress[id] ?? 0

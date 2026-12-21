@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { wait } from "../src/data/wait.js";
+import { createRunState } from "../src/engine/state.js";
+import { defs } from "../src/data/defs.js";
+import { startAction } from "../src/engine/actions.js";
+import { startWait } from "../src/engine/wait.js";
+import { cancelWait } from "../src/engine/wait.js";
 
 test("the wait ramp starts at normal speed and only speeds up", () => {
     var testRamp = wait.ramp;
@@ -14,4 +19,40 @@ test("the wait ramp starts at normal speed and only speeds up", () => {
         prevAfterSeconds = testRamp[i].afterSeconds
         prevScale = testRamp[i].scale
     }
+})
+
+test("a new state has wait null", () => {
+    var testState = createRunState(defs.needs)
+    assert.equal(testState.wait, null)
+})
+
+test("after startWait, state.wait deep equals an object with elapsedMs: 0", () => {
+     var testState = createRunState(defs.needs)
+     startWait(testState)
+     assert.deepEqual(testState.wait,{elapsedMs:0})    
+})
+
+test("after cancelWait, state.wait is null again", () => {
+    var testState = createRunState(defs.needs)
+    startWait(testState)
+    cancelWait(testState)
+    assert.equal(testState.wait, null)
+})
+
+test("start drink_water and assert that startWait throws", () => {
+    var testState = createRunState(defs.needs)
+    startAction(testState,defs, "drink_water")
+    assert.throws(() => startWait(testState)) 
+})
+
+test("start waiting and assert that startWait throws", () => {
+    var testState = createRunState(defs.needs)
+    startWait(testState) 
+    assert.throws(() => startWait(testState))      
+})
+
+test("start waiting and assert that startAction throws", () => {
+    var testState = createRunState(defs.needs)
+    startWait(testState) 
+    assert.throws(() => startAction(testState,defs,"drink_water"))
 })
