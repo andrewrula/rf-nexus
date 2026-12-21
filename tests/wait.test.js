@@ -98,3 +98,15 @@ test("waiting advances the wait timer and water keeps draining", () => {
     assert.equal(getTimeScale(testState,defs), 2)
     assert.ok(closeTo(testState.resources.water,94))
 })
+
+test("a warning ends the wait and pauses the game", () => {
+    var testState = createRunState(defs.needs)
+    startWait(testState)
+    var count = 0
+    while (testState.paused == false){
+        stepGame(testState,defs)
+
+    }
+    assert.equal(testState.wait, null)
+    assert.equal(testState.paused, true)
+})
