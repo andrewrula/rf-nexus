@@ -7,6 +7,8 @@ clock - holds the clock for the current action
 resources - holds the current totals for all resources
 current - Current queued action
 partialProgress - notes the partial progress of any actions in the current loop (NOT for meta progression)
-log - holds the current text log that is being shown to the player
-status - notes if the loop is running or if it has already ended
-
+log - an array that holds log objects in the form {timeMs: 0, text: "words"}, capped at 200 entries
+status - "running" if the loop is running. "ended" if it has already ended
+paused - false if not paused, true if paused
+warned - lists needs that have already tripped their warning in the form "state.warned[key] = true/false"
+wait - null if not waiting, {elapsedMs: 0} while waiting
