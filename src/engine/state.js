@@ -13,6 +13,7 @@ export function createRunState(needs){
         log : [],
         status : "running",
         paused: false,
+        pauseReason: null,
         warned: {},
         wait: null
     }
