@@ -13,3 +13,4 @@ paused - false if not paused, true if paused
 pauseReason - plaintext string explaining the reason for the pause ("warning:water" or "player pause" etc)
 warned - lists needs that have already tripped their warning in the form "state.warned[key] = true/false"
 wait - null if not waiting, {elapsedMs: 0} while waiting
+death - null if player is alive. If dead, has {causeId: "explosion", timeMs: clock at deathtime}

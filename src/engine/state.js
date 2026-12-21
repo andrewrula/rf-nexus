@@ -15,6 +15,7 @@ export function createRunState(needs){
         paused: false,
         pauseReason: null,
         warned: {},
-        wait: null
+        wait: null,
+        death: null
     }
 }  

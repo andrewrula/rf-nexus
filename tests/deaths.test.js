@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defs } from "../src/data/defs.js";
+import { createRunState } from "../src/engine/state.js";
+import { killPlayer } from "../src/engine/death.js";
 
 const isNonEmptyString = (val) => typeof val === 'string' && val.trim().length > 0;
 
@@ -37,4 +39,27 @@ test("every need names a valid death cause", () => {
     for (const [id] of Object.entries(defs.needs)){
         assert.notStrictEqual(defs.deaths[defs.needs[id].deathCause], undefined)
     }
+})
+
+test("killPlayer ends the loop and records the death", () => {
+    var testState = createRunState(defs.needs)
+    testState.clock.timeMs = 4200
+    killPlayer(testState, defs, "thirst")
+    assert.equal(testState.status, "dead")
+    assert.deepEqual(testState.death, {causeId: "thirst", timeMs: 4200}) 
+})
+
+test("an unknown death cause throws", () => {
+    var testState = createRunState(defs.needs)
+    testState.clock.timeMs = 4200
+    assert.throws(() => killPlayer(testState, defs, "no good reason really"))
+})
+
+test("the first death wins", () => {
+    var testState = createRunState(defs.needs)
+    testState.clock.timeMs = 4200
+    killPlayer(testState, defs,"thirst")
+    testState.clock.timeMs = 5800
+    killPlayer(testState, defs, "hunger")
+    assert.equal(testState.death.causeId, "thirst")
 })
