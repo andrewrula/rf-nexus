@@ -20,7 +20,7 @@ test("the log keeps only the newest entries", () => {
         var text = "line " + i
         addLog(testState, text)
     }
-    assert.equal(testState.log.length,200)
+    assert.equal(testState.log.length,MAX_LOG_ENTRIES)
     assert.equal(testState.log[0].text,"line 50")
 })
 
