@@ -11,3 +11,17 @@ export function startWait(state){
 export function cancelWait(state){
     state.wait = null
 }
+
+export function getTimeScale(state,defs){
+    var ramp = defs.wait.ramp
+    if (state.wait == null){
+        return 1
+    }
+    var secondsWaited = state.wait.elapsedMs / 1000
+    var maxScale = 1
+    ramp.forEach((scaleLevel) => {
+        if (secondsWaited >= scaleLevel.afterSeconds)
+            maxScale = scaleLevel.scale
+        })
+    return maxScale
+}    

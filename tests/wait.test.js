@@ -6,6 +6,7 @@ import { defs } from "../src/data/defs.js";
 import { startAction } from "../src/engine/actions.js";
 import { startWait } from "../src/engine/wait.js";
 import { cancelWait } from "../src/engine/wait.js";
+import { getTimeScale } from "../src/engine/wait.js";
 
 test("the wait ramp starts at normal speed and only speeds up", () => {
     var testRamp = wait.ramp;
@@ -55,4 +56,26 @@ test("start waiting and assert that startAction throws", () => {
     var testState = createRunState(defs.needs)
     startWait(testState) 
     assert.throws(() => startAction(testState,defs,"drink_water"))
+})
+
+test("getTimeScale returns 1 when not waiting", () => {
+    var testState = createRunState(defs.needs)
+    assert.equal(getTimeScale(testState,defs), 1)
+})
+
+test("getTimeScale follows ramp as time moves", () => {
+    var testState = createRunState(defs.needs)
+    startWait(testState)
+    testState.wait.elapsedMs = 0
+    assert.equal(getTimeScale(testState,defs), 1)
+    testState.wait.elapsedMs = 4999
+    assert.equal(getTimeScale(testState,defs), 1)
+    testState.wait.elapsedMs = 5000
+    assert.equal(getTimeScale(testState,defs), 2)
+    testState.wait.elapsedMs = 15000
+    assert.equal(getTimeScale(testState,defs), 5)
+    testState.wait.elapsedMs = 30000
+    assert.equal(getTimeScale(testState,defs), 10)
+    testState.wait.elapsedMs = 60000
+    assert.equal(getTimeScale(testState,defs), 10)
 })
