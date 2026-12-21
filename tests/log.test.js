@@ -4,6 +4,8 @@ import { defs } from "../src/data/defs.js";
 import { addLog } from "../src/engine/log.js";
 import { createRunState } from "../src/engine/state.js";
 import { MAX_LOG_ENTRIES } from "../src/engine/constants.js";
+import { startAction } from "../src/engine/actions.js";
+import {stepGame} from "../src/engine/game.js"
 
 test("addLog records the game time and the text", () => {
     var testState = createRunState(defs.needs)
@@ -20,4 +22,14 @@ test("the log keeps only the newest entries", () => {
     }
     assert.equal(testState.log.length,200)
     assert.equal(testState.log[0].text,"line 50")
+})
+
+test("finishing Drink water adds its log line", () => {
+    var testState = createRunState(defs.needs)
+    startAction(testState,defs,"drink_water")
+    for (var i=0; i < 50; i++){
+        stepGame(testState,defs)
+    }
+    assert.equal(testState.log.length,1)
+    assert.equal(testState.log[0].text, defs.actions.drink_water.completeText)
 })

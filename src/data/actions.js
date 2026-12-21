@@ -5,6 +5,7 @@ export const actions = {
         durationSeconds: 5,
         effects: [
             {type:"restore", resource:"water", amount:30}
-        ]
+        ],
+        completeText: "You tip the bottle of water up to your lips, feeling your thirst quench",
     }
 }

@@ -1,4 +1,6 @@
 import { STEP_MS } from "./constants.js";
+import {addLog} from "./log.js";
+
 
 function finishAction(state,defs){
     var currentEffects = defs.actions[state.current.actionId].effects;
@@ -7,6 +9,9 @@ function finishAction(state,defs){
         var newValue = state.resources[effect.resource] + effect.amount;
         state.resources[effect.resource] = Math.min(max, newValue)
     })
+    if(defs.actions[state.current.actionId].completeText != undefined ){
+        addLog(state, defs.actions[state.current.actionId].completeText)
+    }
     state.current = null
 }
 
