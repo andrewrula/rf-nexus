@@ -32,3 +32,9 @@ test("defs includes deaths", ()=> {
     var deaths = defs.deaths
     assert.deepEqual(deaths, defs.deaths)
 })
+
+test("every need names a valid death cause", () => {
+    for (const [id] of Object.entries(defs.needs)){
+        assert.notStrictEqual(defs.deaths[defs.needs[id].deathCause], undefined)
+    }
+})

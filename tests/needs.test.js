@@ -8,7 +8,7 @@ test("Check shape of water need object", () => {
     assert.equal(needs.water.max,100)
     assert.equal(needs.water.drainPerSecond,1)
     assert.equal(needs.water.warningThreshold,25)
-    assert.equal(needs.water.deathMessage,"You collapsed from thirst and have died.")
+    assert.equal(needs.water.deathCause,"thirst")
 })
 
 test("Check shape of food need object", () => {
@@ -17,5 +17,6 @@ test("Check shape of food need object", () => {
     assert.equal(needs.food.max,200)
     assert.equal(needs.food.drainPerSecond,1)
     assert.equal(needs.food.warningThreshold,25)
-    assert.equal(needs.food.deathMessage,"You collapsed from hunger and have died.")
+    assert.equal(needs.food.deathCause,"hunger")
 })
+

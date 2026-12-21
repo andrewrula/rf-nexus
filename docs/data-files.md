@@ -6,6 +6,7 @@ The data folder holds all of the configurable information about the game's items
 actions.js - contains a list of all actions that the player can take
 needs.js - contains a list of all resources that the player must replenish regularly to survive
 wait.js - contains the wait ramp, explaining how the time passage speeds up with wait-time-passing.
+deaths.js - contains a list of all deaths that a player can suffer
 
 All content changes should happen in these files, not elsewhere.
 
@@ -27,7 +28,7 @@ All content in the data folder is packaged into defs.js for use by functions.
             max: Max amount of need that can be held by the player
             drainPerSecond: How much of the resource is used per second of game time
             warningThreshold: Low-resource threshold to trigger warning log and auto-pause
-            deathMessage: Log message to be displayed if this need is the cause of death
+            deathCause: which of the deaths in defs.deaths should we look at
             warningText: Log message to be displayed if this need is newly-low
     }
 

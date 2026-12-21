@@ -5,7 +5,7 @@ export const needs = {
         max: 100,
         drainPerSecond: 1,
         warningThreshold: 25,
-        deathMessage: "You collapsed from thirst and have died.",
+        deathCause: "thirst",
         warningText: "You are thirsty and close to death. The game has been paused."
     },
     food:{
@@ -14,7 +14,7 @@ export const needs = {
         max: 200,
         drainPerSecond: 1,
         warningThreshold: 25,
-        deathMessage: "You collapsed from hunger and have died.",
+        deathCause: "hunger",
         warningText: "You are hungry and close to death. The game has been paused."
     },        
 }
