@@ -7,6 +7,14 @@ import { startAction } from "../src/engine/actions.js";
 import { startWait } from "../src/engine/wait.js";
 import { cancelWait } from "../src/engine/wait.js";
 import { getTimeScale } from "../src/engine/wait.js";
+import { stepGame } from "../src/engine/game.js";
+
+function closeTo(a,b){
+    if (Math.abs(a-b) < 0.000000001){
+        return true
+    }
+    else return false
+}
 
 test("the wait ramp starts at normal speed and only speeds up", () => {
     var testRamp = wait.ramp;
@@ -78,4 +86,15 @@ test("getTimeScale follows ramp as time moves", () => {
     assert.equal(getTimeScale(testState,defs), 10)
     testState.wait.elapsedMs = 60000
     assert.equal(getTimeScale(testState,defs), 10)
+})
+
+test("waiting advances the wait timer and water keeps draining", () => {
+    var testState = createRunState(defs.needs)
+    startWait(testState)
+    for (var i=0; i<60; i++){
+        stepGame(testState,defs)
+    }
+    assert.equal(testState.wait.elapsedMs, 6000)
+    assert.equal(getTimeScale(testState,defs), 2)
+    assert.ok(closeTo(testState.resources.water,94))
 })
