@@ -67,6 +67,19 @@ test("Cancel keeps progress and starting again resumes it", () => {
     assert.strictEqual(testState.partialProgress["drink_water"], undefined)
 })
 
+test("Cancel does not remove other action partial progress", () => {
+    var testState = createRunState(defs.needs);
+    testState.partialProgress.other_action = 0.3
+    startAction(testState, defs, "drink_water");
+    for (var i = 0; i < 25; i++){
+        stepAction(testState,defs)
+    };
+    cancelAction(testState);
+    assert.equal(testState.current,null)
+    assert.ok(closeTo(testState.partialProgress["drink_water"],0.5))
+    assert.ok(closeTo(testState.partialProgress["other_action"],0.3))
+})
+
 test ("drink_water completes on step 50 and restores water", () => {
     var testState = createRunState(defs.needs);
     testState.resources.water = 40
