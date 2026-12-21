@@ -33,3 +33,13 @@ test("finishing Drink water adds its log line", () => {
     assert.equal(testState.log.length,1)
     assert.equal(testState.log[0].text, defs.actions.drink_water.completeText)
 })
+
+test("the warning adds the need's warning text once", ()=> {
+    var testState = createRunState(defs.needs)
+    while (testState.paused == false){
+        stepGame(testState, defs)
+    }
+    var logs = testState.log
+    var matchedLogs = logs.filter(log => log.text.includes(defs.needs.water.warningText))
+    assert.equal(matchedLogs.length,1)
+})
