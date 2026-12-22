@@ -1,0 +1,11 @@
+[
+  {
+    "title": "Fix two death tests that can never fail",
+    "epic": "Small fixes before the UI",
+    "milestone": "M1: Vertical slice",
+    "labels": ["Testing"],
+    "description": "**What this does:** repairs two tests in `tests/deaths.test.js` that pass no matter what the data says. A test that can't fail gives you false confidence.\n\n**Problem 1, \"death priorities are all different\":** it collects whole entries (each one a key and its object) instead of the priority numbers. Every entry is different from every other, so there is never a repeat, even if two causes share a priority.\n\n**Problem 2, \"defs includes deaths\":** it compares `defs.deaths` with itself, which is always equal. It should compare `defs.deaths` with the object exported by the deaths data file.\n\n### Steps\n1. Open `tests/deaths.test.js`.\n2. In the priorities test, build a list holding only the `priority` number of each cause. `Object.values` gives you the cause objects without their keys.\n3. Build a `Set` from that list. A Set drops repeated values, so assert that its `size` equals the list's `length`. You can remove the old lines that are no longer used.\n4. In the defs test, import `deaths` from `../src/data/deaths.js`, remove the local variable of the same name, and assert that `defs.deaths` is that same object.\n5. Run `npm test`.\n6. **Prove test 1 works:** temporarily give hunger the same priority as thirst in `src/data/deaths.js`, run the tests and confirm it fails. Then put the number back.\n7. **Prove test 2 works:** temporarily remove the `deaths` line from the object in `src/data/defs.js`, run the tests and confirm it fails. Then put it back.\n\n### Watch out for\n- Step 7 will make other death tests fail too. That is expected; check that this one is among them.\n- Run `npm test` once more at the end, after restoring both data files.",
+    "doneWhen": "A repeated priority number fails the priorities test, a missing `deaths` entry in `defs` fails the defs test, and all tests pass with the real data.",
+    "test": "The two repaired tests in `tests/deaths.test.js`."
+  }
+]
