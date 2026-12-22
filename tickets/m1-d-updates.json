@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Add checkDeath and call it from stepGame",
+    "epic": "Death causes",
+    "milestone": "M1: Vertical slice",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** makes the game notice when a need reaches zero. After every step it looks at every need. If any are at zero it picks the cause with the **lowest priority number** and hands it to `killPlayer`. This is the decided rule: when a need hits zero the loop ends instantly, with no grace period.\n\n**Ties:** if two needs hit zero in the same step, the priority numbers in `deaths.js` decide which one the player dies of. Look up each need's `deathCause`, then that cause's `priority`.\n\n### Steps\n1. In `src/engine/death.js`, add and export `checkDeath(state, defs)`.\n2. Loop over `Object.entries(defs.needs)`. For each need whose resource in `state.resources` is 0 or less, note its `deathCause`.\n3. If none are at zero, return.\n4. If one or more are, choose the cause whose entry in `defs.deaths` has the lowest `priority`, and call `killPlayer` with it.\n5. In `src/engine/game.js`, call `checkDeath` as the **last** thing `stepGame` does. If the warnings check already exists, `checkDeath` goes after it. Later tickets (replenishing items) will go before it.\n6. Write the tests below in `tests/death.test.js` and run `npm test`.\n\n### Watch out for\n- Drain already snaps tiny leftovers to exactly 0, so checking \"0 or less\" is safe.\n- Food's drain is set to 0 for now (see the \"Stop food draining for now\" ticket), so a food value of 0.05 would never reach zero. The tie test sets food to exactly 0 instead.\n- In the tie test, don't hard-code which cause should win. Read the two priorities from the data and work out the expected answer, so retuning the placeholders never breaks the test.\n- The existing `stepGame` tests should still pass, because water doesn't reach zero in them.",
+    "doneWhen": "A need reaching zero ends the loop on that same step with the right cause and time, ties go to the lowest priority number, and a healthy game is not affected.",
+    "test": "**Tests to write in `tests/death.test.js`** (add `stepGame` to the imports):\n1. \"a need reaching zero kills the player\": create a state, set water to 0.05, call `stepGame` once. Assert that `status` is \"dead\", `death.causeId` is \"thirst\", and `death.timeMs` is 100.\n2. \"the lowest priority number wins a tie\": set water to 0.05 and food to exactly 0, then call `stepGame` once. (Food no longer drains, so it has to be set to 0 itself.) Read the priorities of the \"thirst\" and \"hunger\" causes from `defs.deaths`, and assert that `death.causeId` is whichever one is lower.\n3. \"a healthy game is not killed\": step a fresh state once and assert that `status` is \"running\" and `death` is `null`.\n4. \"a dead game stays frozen\": after the first test's death, call `stepGame` five more times and assert that the clock has not moved."
+  }
+]

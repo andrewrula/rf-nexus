@@ -50,7 +50,7 @@ Full detail is in `queue.md`. In short:
 ## Pause, danger pause, and focus
 
 - **[Decided]** Spacebar pauses and unpauses at any time. It is the default pause key, especially for the Steam and itch.io releases.
-- **[Decided]** The game auto-pauses when the browser tab loses focus and shows a clear "Paused" indicator.
+- **[Decided]** The game auto-pauses when the browser tab is **hidden** (switched away from or minimized), and shows a clear "Paused" indicator. It does **not** pause when the window merely loses focus, so the game can be played on a second screen. Returning to the tab does not unpause. The player presses the pause key. The tab-hidden pause uses a one-way `pauseGame` function that never unpauses.
 - **[Proposed]** The pause key overrides the browser's default behavior of activating the focused button with spacebar.
 - **[Proposed]** Keys route through an input module mapping key codes to named commands, so the default can change or be rebound later.
 - **[Decided]** There is a shared **`dangerPause`** function, called whenever something significant happens that the player needs a moment to react to: the low-resource warning now, narrative events later, and (if the setting is on) a failed action.
@@ -84,11 +84,22 @@ Full detail is in `queue.md`. In short:
 
 ## Tick loop (how time advances)
 
+Decided in the tick loop design conversation. Code reference: `docs/tick-loop.md` (written by a ticket).
+
 - **[Decided]** The engine advances in small fixed steps. The UI triggers the steps at a steady real-time rate.
-- **[Proposed]** Step size: **100 ms**, kept as one named constant that is easy to change. Not a measured optimum.
-- **[Proposed]** The UI redraws once per display frame using `requestAnimationFrame`. Each frame: measure real time passed, convert to game time (normal rate, Wait ramp, or debug multiplier), and run as many whole steps as that covers.
-- **[Proposed]** Store game time as **integer milliseconds** to avoid floating-point drift.
-- **[Proposed]** Two safety caps: a maximum time any single frame can contribute, and a maximum number of steps per frame.
-- **[Proposed]** Progress bars: with 100 ms steps, bars on very short actions would move in visible jumps. Start with nothing, add a one-line CSS transition if short actions look steppy, and only interpolate in code if that is not enough. Smoothing is purely visual and never decides when an action completes.
+- **[Decided]** Step size: **100 ms**, one named constant (`STEP_MS`), easy to change. Not a measured optimum.
+- **[Decided]** Store game time as **integer milliseconds** to avoid floating-point drift.
+- **[Decided]** The UI redraws once per display frame using `requestAnimationFrame`. On each redraw: measure the real time since the last redraw, cap it, convert it to game time (Wait speed, debug multiplier), add any leftover, and run as many whole steps as that covers.
+- **[Decided]** Two safety caps, both named constants:
+  - `MAX_FRAME_MS` = **100**: the most real time one redraw can count for. A freeze or a sleeping computer counts as at most 100 ms. **[Open]** If playtesting shows stutter, try 250 (parked in the Later milestone).
+  - `MAX_STEPS_PER_FRAME` = **50**: the most steps one redraw may run after any speed-up. Excess time is thrown away. Not reached at today's speeds; it guards against a mistyped speed.
+- **[Decided]** Slow devices run **slower**, not faster to catch up. Catching up would make a struggling device even slower.
+- **[Decided]** If a pause or death interrupts a batch of steps, the loop **stops at once and throws away the leftover time**.
+- **[Decided]** Pausing freezes everything. While the game is paused or over, the loop keeps its timing record empty, so the first redraw after unpausing (or after the tab becomes visible again) starts timing fresh and counts nothing.
+- **[Decided]** The Wait speed is read **once per redraw**.
+- **[Decided]** A single debug speed multiplier (`DEBUG_SPEED`, default 1) is applied together with the Wait speed. It is for development only.
+- **[Decided]** Code layout: the calculations (`calculateSteps`, `runSteps`, `runFrame`) live in `src/ui/tick.js`, which never mentions the browser so `npm test` can check it. The thin browser part lives in `src/ui/loop.js`. As much as possible stays testable.
+- **[Decided]** Progress bars: with 100 ms steps, bars on short actions would move in visible jumps. A one-line CSS glide is ticketed at the end of the M1 UI work. Smoothing is purely visual and never decides when an action completes. Actions shortened to a single step cannot be smoothed and will need another cue (parked).
+- **[Decided]** Low-resource highlight: a slow pulse by default (about once per second), and a steady highlight with a thicker border when the player's system asks for reduced motion. **[Open]** Whether a text label (such as LOW) is added is parked for the resource bar design conversation.
+- **[Decided]** Electron and Steam: nothing special now. Revisit at M6 (the loop uses only standard browser features).
 - **[Decided]** This replaces the earlier idea of a wall-clock timestamp clock. Since time passes only through actions, background tabs and offline progress do not affect the engine, and it stays deterministic for testing.
-- **[Open]** The details (cap values, blur versus tab-visibility pause, low-end devices, accessibility, Electron later) are queued as a design conversation with performance, maintainability and broad compatibility as the goals.

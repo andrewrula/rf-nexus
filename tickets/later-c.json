@@ -1,0 +1,60 @@
+[
+  {
+    "title": "Decide: resource bar design",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": [
+      "decision",
+      "later",
+      "UI"
+    ],
+    "description": "Hold the resource bar design conversation (after inventory/auto-use and resource needs). It should cover: colours and highlighting for full, low and empty; showing \"has items to replenish\" versus \"the bar is all you have left\" (as Terraformental does); whether low resources also get a text label such as LOW; how the pulse fits in; the time-to-running-out tooltip; and how a hidden resource is revealed. See docs/Planning Docs/open-questions.md.",
+    "doneWhen": "A decision is written into docs/Planning Docs/survival.md and a new UI doc, and this issue is closed."
+  },
+  {
+    "title": "Decide: revisit the 100 ms frame cap",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": [
+      "decision",
+      "later"
+    ],
+    "description": "The tick loop caps real time per redraw at 100 ms (MAX_FRAME_MS). If playtesting shows stutter or lag, try 250 ms. Note that a larger cap lets a freeze skip more game time at once.",
+    "doneWhen": "The cap is confirmed or changed, the reason is written into docs/Planning Docs/time-and-actions.md, and this issue is closed."
+  },
+  {
+    "title": "Add a setting to turn off the low-resource pulse",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": [
+      "later",
+      "UI"
+    ],
+    "description": "The low-resource pulse is on by default and switches to a steady highlight when the player's system asks to reduce motion. Add a player setting to turn the pulse off regardless. Settings are stored separately from run and meta state.",
+    "doneWhen": "A setting turns the pulse on or off and the choice survives a reload.",
+    "test": "A test confirms the setting's default is on and that the UI helper reads it."
+  },
+  {
+    "title": "Design a completion flash for one-step actions",
+    "epic": "Parking lot",
+    "milestone": "Later",
+    "labels": [
+      "decision",
+      "later",
+      "UI"
+    ],
+    "description": "Familiarity can shorten an action to a single 100 ms step (the decided minimum). A bar cannot show meaningful progress across one step, so these actions will need another visual cue when they complete, such as a brief flash. Decide what it looks like and whether it is also a reduced-motion variant.",
+    "doneWhen": "A decision is written into the UI design and this issue is closed."
+  },
+  {
+    "title": "Check the tick loop in the Electron and Steam wrapper",
+    "epic": "Parking lot",
+    "milestone": "M6: Release",
+    "labels": [
+      "decision",
+      "later"
+    ],
+    "description": "Nothing special was built for Electron or Steam during the tick loop design. Before release, confirm the redraw loop, the tab-hidden pause and the spacebar handling behave correctly in the wrapper, including with the Steam overlay open, and that background throttling does no harm.",
+    "doneWhen": "The loop is confirmed to work in the wrapper, or tickets for any problems are created, and this issue is closed."
+  }
+]

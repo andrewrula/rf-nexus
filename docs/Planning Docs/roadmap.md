@@ -18,7 +18,7 @@ Each ticket has a short description, a "done when" line, and a test where the ou
 ## Milestones (draft)
 
 ### Design phase (before M1 completes)
-Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversation 1 (queue validation and prerequisites) is done and is written up in `queue.md` and `combined-actions.md`. Still-to-write docs: text model, narrative moments and goals, first playable content, early content milestones.
+Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversation 1 (queue validation and prerequisites) is done and is written up in `queue.md` and `combined-actions.md`. Conversation 2 (UI tick loop and compatibility) is done and is written up in `time-and-actions.md`. Still-to-write docs: text model, narrative moments and goals, first playable content, early content milestones.
 
 ### M0: Project setup
 Complete. Repo, structure, tests, board, issue template, CI workflow.
@@ -30,16 +30,26 @@ One action, one resource, one progress bar, one log line, one way to die, end to
 |---|---|---|
 | Game clock | Built | `m1-a.json` |
 | Game state | Built | `m1-a.json` |
-| Actions | Built; one fix ticket added | `m1-a.json`, `m1-c.json` |
-| Resource drain | Partly built; `dangerPause` added | `m1-b.json`, `m1-c.json` |
-| Wait | Ticketed | `m1-b.json` |
-| Text log | Ticketed | `m1-b.json` |
-| Death causes | Ticketed (4 tickets) | `m1-c.json` |
+| Actions | Built | `m1-a.json`, `m1-c.json` |
+| Resource drain | Built | `m1-b.json`, `m1-c.json` |
+| Wait | Built | `m1-b.json` |
+| Text log | Built | `m1-b.json` |
+| Death causes | Partly built (data, `killPlayer`); `checkDeath` next | `m1-c.json` (`checkDeath` revised in `m1-d-updates.json`) |
 | Loop end on death | Ticketed (3 tickets) | `m1-c.json` |
-| Input (pause) | Engine side ticketed (3 tickets); the keyboard listener waits for the UI conversation | `m1-c.json` |
-| Basic UI | Not ticketed yet; waits for the UI tick-loop conversation | |
+| Input (pause) | Engine side ticketed (3 tickets) | `m1-c.json` |
+| Warning cleanup | Ticketed (4 tickets): move the warning onto `dangerPause`, fix the `warned` flags | `m1-d.json` |
+| Small fixes before the UI | Ticketed (4 tickets), including food drain set to 0 | `m1-d.json` |
+| Tick loop maths | Ticketed (6 tickets) | `m1-d.json` |
+| Browser loop | Ticketed (4 tickets) | `m1-d.json` |
+| Input (keyboard) | Ticketed (2 tickets) | `m1-d.json` |
+| UI logic | Ticketed (5 tickets) | `m1-d.json` |
+| UI drawing | Ticketed (5 tickets) | `m1-d.json` |
+| UI feedback and wiring | Ticketed (5 tickets), ending with the CSS glide | `m1-d.json` |
+| M1 exit check | Ticketed (2 tickets) | `m1-d.json` |
 
-`m1-b-updates.json` holds four rewritten tickets from `m1-b.json` (warning, Wait ending, warning log, Wait data) to match the `dangerPause` design and the `defs.js` bundle.
+**M1 is done when** the vertical slice works end to end on the public GitHub Pages page: a player can drink water, wait (with the speed-up), see the log, get a low-water warning that pauses the game, resume with the spacebar, die, see the death popup, and start a new loop, and `npm test` passes. The M1 exit check epic holds the checklist.
+
+`m1-b-updates.json` holds four rewritten tickets from `m1-b.json` (warning, Wait ending, warning log, Wait data) to match the `dangerPause` design and the `defs.js` bundle. Some of that work was built before `dangerPause` existed, so the Warning cleanup epic moves it over. `m1-d-updates.json` holds the rewritten `checkDeath` ticket, which now accounts for food no longer draining.
 
 ### M2: Core systems
 Draft epics: Multiple actions and resources, **Queue**, **Start checks and failures**, **Queue display helpers**, **Inventory and auto-use**, **Item consumption**, **Action visibility and world flags**, Locations and movement, Persistence rules (including meta state), Prerequisites, Familiarity (placeholder model, floor classes, one-step minimum), Save/load and resume (localStorage, one slot, import/export), Settings, Input module and rebinding hooks.
@@ -73,4 +83,4 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m2-a.json`, `later.json`, `later-b.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m2-a.json`, `later.json`, `later-b.json`, `later-c.json`.

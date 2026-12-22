@@ -53,7 +53,7 @@
 - **[Proposed]** What restores a need is not stored on the need. Actions and items declare what they restore, so there is one place to keep in sync.
 - **[Proposed]** Adding temperature or power later means adding a data entry.
 - **[Proposed]** Drain rates stay adjustable by game state, so needs can later affect each other (for example, losing power speeding up the air drain). Nothing is designed for this yet; only the hook is kept.
-- **[PLACEHOLDER]** Current numbers: water max 100, food max 200, both drain 1 per second, warning at 25.
+- **[PLACEHOLDER]** Current numbers: water max 100, food max 200, warning at 25. Water drains 1 per second. **Food drain is 0 for now**, because nothing can restore food yet and the vertical slice should not end in unavoidable starvation. It returns when food gets a real design.
 
 ## Warnings
 

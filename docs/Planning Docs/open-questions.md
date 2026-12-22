@@ -9,13 +9,14 @@ These are the planned design sessions, roughly in the order to hold them.
 | # | Conversation | Status | What it needs to settle |
 |---|---|---|---|
 | 1 | **Queue validation and prerequisites** | **Done.** See `queue.md` and `combined-actions.md` | Lenient validation, failure handling, front insertion, cancelling, stacking, consumption timing, Wait interaction |
-| 2 | **UI tick loop and compatibility** | Next | Frame cap and steps-per-frame cap values; auto-pause on blur versus tab visibility; behavior at Wait's top speed; low-end devices; accessibility (reduced motion, flashing); Electron and Steam later. Goals: performance, maintainability, broad compatibility |
+| 2 | **UI tick loop and compatibility** | **Done.** See `time-and-actions.md` (Tick loop) | Frame and step caps, tab-hidden pause, mid-batch pauses, slow devices, progress bar smoothing, low-resource highlight, code layout, Electron later |
 | 3 | **Inventory and auto-use** | Queued | Auto-use trigger; replenish before the death check; multi-use items; how items are gained; how the carrying limit is defined (total, per item, weight); what the player sees |
 | 4 | **Action data format** | Queued, now bigger | What an action can declare: location, persistence, familiarity group and floor class, visibility, start requirements, consumption (on completion or spread over progress, number of payments), production, effect types (restore, move, learn, add item, set world flag, unlock another action, rename), failure and stall text, text variants. Also Combined Action components with `includeIf` |
 | 5 | **Locations and movement** | Queued. Start with the tutorial area; the rest of the station is not determined yet | Layout, connections, the two proof-of-concept locations, how movement actions are defined, what a map needs, **how travel routes survive "leaving a location clears the queue"**, where world flags live |
 | 6 | **Meta state** | Queued | What it should hold; where persistent partial progress lives; its shape in a save |
 | 7 | **Saving** | Queued | One slot first; export/import timing; what happens to a save on death; slot design |
 | 8 | **Resource needs** | Wanted soon. Behavior and reveal are covered in one discussion | How water, food and air differ from each other: drain, replenishing, warnings, hiding and reveal, and how each ties to rooms or the player |
+| 9 | **Resource bar design** | Queued, after 3 and 8 (it depends on how items and needs work) | Colours and highlighting for full, low and empty; showing "has items to replenish" versus "the bar is all you have left" (as in Terraformental); whether a low resource also gets a text label; how the pulse fits; the time-to-running-out tooltip; how a hidden resource is revealed |
 
 ## Decisions made recently
 
@@ -86,7 +87,16 @@ These are the planned design sessions, roughly in the order to hold them.
 | Inventory | Separate from resources; auto-use by default; priority options later; `replenishResources()`-style function in `stepGame` |
 | Wait | Only in an otherwise empty queue; ends by cancel, warning, narrative event or an added action |
 | `dangerPause` | One shared function for warnings, narrative events and (optionally) failed actions |
-| Low resources in the UI | Should stand out (flashing), with accessibility care |
+| Low resources in the UI | Slow pulse by default; a steady, thicker-bordered highlight when the player asks for reduced motion. A text label is undecided (see resource bar design) |
+| Tab auto-pause | When the tab is **hidden**, not when the window loses focus. Stays paused on return |
+| Tick loop caps | Real time per redraw capped at 100 ms (try 250 if stuttery); at most 50 steps per redraw; excess time thrown away |
+| Pause or death mid-batch | Stop at once and discard the leftover time |
+| Unpausing | Timing starts fresh, so no paused time is counted |
+| Slow devices | The game runs slower rather than catching up |
+| Progress bar smoothing | A CSS glide, ticketed at the end of the M1 UI work |
+| Tick loop code layout | Browser-free calculations in `src/ui/tick.js` (tested), a thin browser file `src/ui/loop.js` |
+| Electron and Steam | Nothing special now; check at M6 |
+| Food drain | 0 for now, because nothing can restore food yet |
 | Minimum duration | No action goes below one engine step (100 ms) |
 | Familiarity numbers | Placeholders accepted; lower floor; floor classes proposed |
 | Saving | localStorage, plus manual import/export, one slot first and more later |
@@ -108,6 +118,7 @@ These are the planned design sessions, roughly in the order to hold them.
 |---|---|
 | **Hidden resources** | What reveals water and food (current guess: shortly after the tutorial rooms end). Where the revealed flags are stored (proposed: meta state). The reveal time is a placeholder. |
 | **Air bar caution color** | Whether the bar shows a caution color while the drain is atypical. |
+| **Low-resource text label** | Whether a low resource also shows a text label such as LOW, in addition to the pulse and the thicker border. Parked for the resource bar design conversation. |
 | **Focus** | May only unlock the next action. The hint list and how hints are chosen. |
 | **Break Down Door** | Extremely long duration as a hint that it is a bad idea, or something else. |
 | **Glitch upgrades** | Whether upgrades are knowledge entries or their own meta-state structure. What the first upgrades are. Whether Glitch can ever speak away from a terminal. |
@@ -137,7 +148,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Starting station layout | Sleeping quarters, corridor, galley, life support room (to be revisited against the burning room opening) |
 | Loop summary contents (M3) | Time survived, actions completed, new familiarity levels, locations visited, permanent gains |
 | Wait details | Available everywhere, earns no familiarity, every Wait starts at normal speed, ramp table is a placeholder |
-| Step size and tick loop | 100 ms steps, integer milliseconds, `requestAnimationFrame` redraw, safety caps |
+| Step size and tick loop | Decided. See `time-and-actions.md` |
 | Order of one game step | Clock, start next queued action, advance action, Wait timer, drain, replenish, warnings, death |
 | Familiarity curve, floors and classes | Decay 0.85 per completion; floor classes 0.05 / 0.30 / 0.60 (all placeholders) |
 | Consumption marks | In progress fractions; pay before progress; nothing refunded; progress kept on a stall |
