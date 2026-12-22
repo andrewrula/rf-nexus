@@ -1,4 +1,4 @@
-export var wait = {
+export const wait = {
     ramp: [
         {afterSeconds: 0, scale: 1},
         {afterSeconds: 5, scale: 2},
