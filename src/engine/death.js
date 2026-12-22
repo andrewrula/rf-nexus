@@ -11,3 +11,17 @@ export function killPlayer(state, defs, causeId){
         timeMs: state.clock.timeMs
     }
 }
+
+export function checkDeath(state, defs){
+    var activeDeathCause = []
+    for (const [key, value] of Object.entries(state.resources)) {
+        if (value == 0){
+            activeDeathCause.push(defs.needs[key].deathCause)
+        }
+    }
+    if (activeDeathCause.length == 0){return}
+    var adcPrios = []
+    activeDeathCause.forEach((element, index) => adcPrios[index] = defs.deaths[element].priority)
+    var indexOfLowestPrio = adcPrios.indexOf(Math.min(...adcPrios))
+    killPlayer(state, defs, activeDeathCause[indexOfLowestPrio])
+}

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { defs } from "../src/data/defs.js";
 import { createRunState } from "../src/engine/state.js";
 import { killPlayer } from "../src/engine/death.js";
+import { checkDeath } from "../src/engine/death.js";
+import { stepGame } from "../src/engine/game.js";
 
 const isNonEmptyString = (val) => typeof val === 'string' && val.trim().length > 0;
 
@@ -62,4 +64,40 @@ test("the first death wins", () => {
     testState.clock.timeMs = 5800
     killPlayer(testState, defs, "hunger")
     assert.equal(testState.death.causeId, "thirst")
+})
+
+test("a need hitting 0 kills the player", () => {
+    var testState = createRunState(defs.needs)
+    testState.resources.water = .05
+    stepGame(testState,defs)
+    assert.equal(testState.status, "dead")
+    assert.equal(testState.death.causeId, "thirst")
+    assert.equal(testState.death.timeMs, 100)
+})
+
+test("lowest priority number wins a tie if multiple deaths happen", () => {
+    var testState = createRunState(defs.needs)
+    testState.resources.water = 0
+    testState.resources.food = 0
+    checkDeath(testState, defs)
+    assert.equal(testState.death.causeId, "thirst")
+})
+
+test("a healthy game is not killed", () => {
+    var testState = createRunState(defs.needs)    
+    stepGame(testState,defs)
+    assert.equal(testState.status, "running")
+    assert.equal(testState.death, null)    
+})
+
+test("a dead game stays frozen", () => {
+    var testState = createRunState(defs.needs)
+    testState.resources.water = .05
+    stepGame(testState,defs)
+    stepGame(testState,defs)
+    stepGame(testState,defs)
+    stepGame(testState,defs)
+    stepGame(testState,defs)
+    stepGame(testState,defs)    
+    assert.equal(testState.clock.timeMs, 100)
 })
