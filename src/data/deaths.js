@@ -1,6 +1,6 @@
 //All numbers here are placeholders until we figure out which deaths should have priority over each other. This will almost never matter.
 
-export var deaths = {
+export const deaths = {
     thirst: {
         id: "thirst",
         message:"You died of thirst",
