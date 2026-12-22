@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { actions } from "../src/data/actions.js";
-import { createRunState } from "../src/engine/state.js";
 import {defs} from "../src/data/defs.js"
+import { createRunState } from "../src/engine/state.js";
+import { actions } from "../src/data/actions.js";
 import { startAction } from "../src/engine/actions.js";
 import { stepAction } from "../src/engine/actions.js";
 import { cancelAction } from "../src/engine/actions.js";
