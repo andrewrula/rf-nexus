@@ -131,6 +131,7 @@ test("ignored dangerPause leaves the wait alone", () => {
 test("a warning ends the wait through dangerPause", () => {
     var testState = createRunState(defs.needs)    
     startWait(testState)
+    var count = 0
     while (testState.paused == false && count < 2000){
         stepGame(testState, defs)
         count += 1

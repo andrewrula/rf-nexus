@@ -57,3 +57,35 @@ var testState = createRunState(defs.needs);
     }
     assert.equal(testState.paused, true)
 })
+
+test("warning for one need keeps the other needs' flags", () => {
+    var testState = createRunState(defs.needs);
+    testState.resources.food = 10
+    testState.warned.food = true
+    var count = 0
+    while (testState.paused == false && count < 2000){
+        stepGame(testState, defs)
+        count += 1
+    }
+    assert.equal(testState.warned.water, true)    
+    assert.equal(testState.warned.food, true)
+})
+
+test("a need that starts below its threshold still warns", () => {
+    var testState = createRunState(defs.needs);
+    testState.resources.water = 10
+    stepGame(testState, defs)
+    assert.equal(testState.paused, true)
+    assert.equal(testState.pauseReason, "warning: water")
+})
+
+test("two needs low in the same step keep the first reason", () => {
+    var testState = createRunState(defs.needs);
+    testState.resources.water = 25.05
+    testState.resources.food = 20
+    stepGame(testState,defs)
+    assert.equal(testState.pauseReason, "warning: water")
+    assert.equal(testState.warned.water, true)    
+    assert.equal(testState.warned.food, true)
+    assert.equal(testState.log[0].text, defs.needs.water.warningText)           
+})

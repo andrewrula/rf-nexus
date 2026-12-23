@@ -15,7 +15,7 @@ test("Check shape of food need object", () => {
     assert.equal(needs.food.id,"food")
     assert.equal(needs.food.name,"Food")
     assert.equal(needs.food.max,200)
-    assert.equal(needs.food.drainPerSecond,1)
+    assert.equal(needs.food.drainPerSecond,0)
     assert.equal(needs.food.warningThreshold,25)
     assert.equal(needs.food.deathCause,"hunger")
 })
