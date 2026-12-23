@@ -5,3 +5,18 @@ export function dangerPause(state, reason){
     else state.paused = true
     state.pauseReason = reason
 }
+
+export function togglePause(state){
+    if(state.status == "dead"){
+        return
+    }
+    if (state.status == "running" && state.paused == false){
+        state.paused = true        
+        return
+    }
+    if(state.status == "running" && state.paused == true)
+        state.pauseReason = null
+        state.paused = false
+        return
+}
+
