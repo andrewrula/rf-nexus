@@ -1,12 +1,17 @@
 import {cancelWait} from "./wait.js"
+import {addLog} from "./log.js"
 
-export function dangerPause(state, reason){
+export function dangerPause(state, reason, message){
     if (state.paused == true){
         return
     }
     else state.paused = true
     state.pauseReason = reason
+    if(message != null){
+        addLog(state,message)
+    }
     cancelWait(state)
+
 }
 
 export function togglePause(state){

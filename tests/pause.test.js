@@ -54,3 +54,20 @@ test("a dead game ignores the toggle", () => {
     assert.equal(testState.paused, false)
 
 })
+
+test("dangerPause logs only when given a message.", () => {
+    var testState = createRunState(defs.needs)
+    dangerPause(testState, "thirst", "DangerPause Test Is Good!")
+    var testState2 = createRunState(defs.needs)
+    dangerPause(testState2, "thirst")
+    assert.equal(testState.log.length, 1)
+    assert.equal(testState2.log.length, 0)
+})
+
+test("an ignored dangerPause does not log", ()=> {
+    var testState = createRunState(defs.needs)
+    dangerPause(testState, "thirst", "good DangerPause message")
+    dangerPause(testState, "thirst", "bad DangerPause message")
+    assert.equal(testState.log.length, 1)
+    assert.equal(testState.log[0].text, "good DangerPause message")
+})
