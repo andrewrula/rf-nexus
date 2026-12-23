@@ -127,3 +127,14 @@ test("ignored dangerPause leaves the wait alone", () => {
     dangerPause(testState,"thirst")
     assert.deepEqual(testState.wait, {elapsedMs:0} )
 })
+
+test("a warning ends the wait through dangerPause", () => {
+    var testState = createRunState(defs.needs)    
+    startWait(testState)
+    while (testState.paused == false && count < 2000){
+        stepGame(testState, defs)
+        count += 1
+    }
+    assert.equal(testState.wait, null)
+    assert.equal(testState.pauseReason, "warning: water")
+})

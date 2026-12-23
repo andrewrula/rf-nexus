@@ -22,6 +22,7 @@ test("the game pauses once when water reaches the warning threshold",() => {
     assert.ok(closeTo(testState.resources.water,25))
     assert.equal(testState.warned["water"], true)
     assert.equal(count, 750)
+    assert.equal(testState.pauseReason, "warning: water")
 })
 
  test("after resuming it does not pause again straight away",() => {
