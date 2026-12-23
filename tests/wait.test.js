@@ -8,6 +8,7 @@ import { startWait } from "../src/engine/wait.js";
 import { cancelWait } from "../src/engine/wait.js";
 import { getTimeScale } from "../src/engine/wait.js";
 import { stepGame } from "../src/engine/game.js";
+import { dangerPause } from "../src/engine/pause.js";
 
 function closeTo(a,b){
     if (Math.abs(a-b) < 0.000000001){
@@ -109,4 +110,20 @@ test("a warning ends the wait and pauses the game", () => {
     }
     assert.equal(testState.wait, null)
     assert.equal(testState.paused, true)
+})
+
+test("dangerPause ends any wait", () => {
+    var testState = createRunState(defs.needs)
+    startWait(testState)
+    dangerPause(testState,"thirst")
+    assert.equal(testState.wait, null)
+    assert.equal(testState.paused, true)
+})
+
+test("ignored dangerPause leaves the wait alone", () => {
+    var testState = createRunState(defs.needs)
+    testState.paused = true
+    startWait(testState)
+    dangerPause(testState,"thirst")
+    assert.deepEqual(testState.wait, {elapsedMs:0} )
 })
