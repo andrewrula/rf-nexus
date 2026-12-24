@@ -67,7 +67,7 @@
 
 ## Replenishing
 
-- **[Decided]** Items in the inventory that can fill a resource are used automatically by default. See `inventory-and-items.md`.
+- **[Decided]** Items that can fill a resource are used automatically by default, with a short cooldown that nothing bypasses. See `inventory-and-items.md`.
 - **[Decided]** The "time to running out" readout **includes items that will be used automatically**. Example: personal water with 30 seconds left plus 5 minutes' worth of water bottles shows **5:30**.
 
 ## Death causes

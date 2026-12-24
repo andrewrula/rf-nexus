@@ -6,7 +6,7 @@ The queue itself (adding, cancelling, stacking, failing, consumption) is covered
 
 1. **[Decided]** Game time passes only while an action is running. Wait counts as an action. There is no time pressure otherwise.
 2. **[Decided]** There is one in-game speed. A debug-only multiplier exists for development.
-3. **[Decided]** The only way actions get faster is familiarity (see `familiarity-and-knowledge.md`).
+3. **[Decided]** Actions get faster through familiarity and through speed factors such as tools, which stack multiplicatively.
 4. **[Decided]** Wait is the single exception to the one-speed rule (see Wait below).
 5. **[Decided]** Action durations are authored in **real seconds**. An action that takes 20 seconds takes 20 seconds of play. Any in-fiction clock ("14:32") would be cosmetic flavor layered on later.
 6. **[Proposed]** Action buttons can show the real duration (for example "20s"), which shrinks as familiarity grows.
@@ -17,7 +17,7 @@ The queue itself (adding, cancelling, stacking, failing, consumption) is covered
 - **[Decided]** The player can cancel a running action and keep its partial progress.
 - **[Decided]** Cancelling saves only the cancelled action's progress. It must never erase the saved progress of other actions. (A bug in the first version did; a ticket fixes it.)
 - **[Decided]** Progress is stored as a **fraction (0 to 1)**, not seconds, so familiarity changing an action's duration mid-action does not break it.
-- **[Decided]** Partial progress is **ephemeral by default**: cleared when the loop ends or when the player leaves the location. **Persistent** actions are the exception (for example, reading a book resumes in a later loop; pushing a box across the room resets). See `locations-and-persistence.md`.
+- **[Decided]** Each action declares when partial progress clears: `immediate`, `room`, `loop` or `never`. See `action-data-format.md`.
 - **[Decided]** Familiarity is earned only on true completion, so cancelling cannot be exploited.
 - **[Proposed]** Cancelling the running action leaves the rest of the queue alone and the next entry starts. Cancelling a queued entry removes only that entry. Nothing "becomes invalid", because anything that cannot run simply fails at its own start. This replaces the earlier open question about clearing everything behind a cancelled action.
 - **[Proposed]** An action that runs out of items partway through stops and keeps its progress, like a cancel (see `queue.md`).
@@ -53,11 +53,11 @@ Full detail is in `queue.md`. In short:
 - **[Decided]** The game auto-pauses when the browser tab is **hidden** (switched away from or minimized), and shows a clear "Paused" indicator. It does **not** pause when the window merely loses focus, so the game can be played on a second screen. Returning to the tab does not unpause. The player presses the pause key. The tab-hidden pause uses a one-way `pauseGame` function that never unpauses.
 - **[Proposed]** The pause key overrides the browser's default behavior of activating the focused button with spacebar.
 - **[Proposed]** Keys route through an input module mapping key codes to named commands, so the default can change or be rebound later.
-- **[Decided]** There is a shared **`dangerPause`** function, called whenever something significant happens that the player needs a moment to react to: the low-resource warning now, narrative events later, and (if the setting is on) a failed action.
+- **[Decided]** There is a shared **`dangerPause`** function, called whenever something significant happens that the player needs a moment to react to: the low-resource warning now, narrative events later, and failed or stalled actions when the setting allows.
 - **[Proposed]** `dangerPause` pauses the game, records a short reason in `pauseReason` (for example `warning:water` or `failed:repair`), ends any running Wait, and writes an optional message to the log. If the game is already paused, the first reason is kept.
 - **[Proposed]** A player pause (spacebar) is not a danger pause and leaves the reason empty. Unpausing clears any reason.
 - **[Decided]** The low-resource auto-pause is on by default. Eventually a setting will allow turning it off. Wait also triggers it.
-- **[Decided]** **Auto Pause on Failed Action** is a separate setting. **[Proposed]** default off, because one broken action should not interrupt a long sequence.
+- **[Decided]** The failure pause is a separate setting: none, all, or important only (default).
 - **[Decided]** Once there is a UI, a low resource should stand out (for example flashing once it is low).
 - **[Proposed]** Flashing respects accessibility: honor the player's reduced-motion preference and offer a non-flashing highlight.
 
@@ -67,13 +67,13 @@ Full detail is in `queue.md`. In short:
   1. Move the clock forward one step.
   2. If nothing is running, start the next queue entry. Entries that cannot start are dropped and logged at no cost, and this repeats until one starts or the queue is empty.
   3. Advance the running action: pay any consumption marks crossed (stop the action if the items are missing), advance progress, and on completion apply effects and consume completion items.
-  4. Advance the Wait timer, if waiting.
+  4. Advance the Wait timer, if waiting, then any active effects.
   5. Drain resources.
-  6. Replenish resources from inventory items (see `inventory-and-items.md`).
+  6. Use inventory items where the full refill fits and the item is not cooling down (see `inventory-and-items.md`).
   7. Check warnings (may call `dangerPause`).
   8. Check death (may call `killPlayer`).
 - **[Proposed]** Starting the next entry at the top of the step means an action that finishes or stops on one step hands over to the next one on the very next step with no idle gap, and the first action of an idle queue gets progress on the step it starts.
-- **[Open]** Whether replenishing happens before the death check, so an item can save the player on the step a resource hits zero. Proposed: yes.
+- **[Decided]** Replenishing happens before the death check, so an item can save the player on the step a resource hits zero.
 
 ## Prerequisites
 

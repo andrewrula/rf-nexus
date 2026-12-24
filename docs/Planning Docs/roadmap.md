@@ -18,7 +18,7 @@ Each ticket has a short description, a "done when" line, and a test where the ou
 ## Milestones (draft)
 
 ### Design phase (before M1 completes)
-Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversation 1 (queue validation and prerequisites) is done and is written up in `queue.md` and `combined-actions.md`. Conversation 2 (UI tick loop and compatibility) is done and is written up in `time-and-actions.md`. Still-to-write docs: text model, narrative moments and goals, first playable content, early content milestones.
+Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversations 1 (queue), 2 (tick loop), 3 (inventory and auto-use) and 4 (action data format) are done. Locations and movement is next. Still-to-write docs: text model, narrative moments and goals, early content milestones.
 
 ### M0: Project setup
 Complete. Repo, structure, tests, board, issue template, CI workflow.
@@ -57,17 +57,21 @@ Draft epics: Multiple actions and resources, **Queue**, **Start checks and failu
 | Epic | State | Ticket file |
 |---|---|---|
 | Queue | Ticketed (7 tickets) | `m2-a.json` |
-| Start checks and failures | Ticketed (6 tickets); uses a thin placeholder inventory and one requirement kind (items) until the inventory and action data format conversations | `m2-a.json` |
+| Start checks and failures | Ticketed (6 tickets), two rewritten in `m2-a-updates.json` | `m2-a.json` |
 | Queue display helpers | Ticketed (2 tickets) | `m2-a.json` |
-| Item consumption (on completion, and spread over progress) | Not ticketed; waits for the inventory and action data format conversations | |
-| Action visibility and world flags | Not ticketed; waits for the action data format conversation | |
+| Item consumption | Ticketed (3 tickets) | `m2-b.json` |
+| Action effects and requirements | Ticketed (4 tickets) | `m2-b.json` |
+| Progress rules and limits | Ticketed (2 tickets); `room` and `never` wait for later conversations | `m2-b.json` |
+| Speed factors | Ticketed (1 ticket) | `m2-b.json` |
+| Active effects | Ticketed (3 tickets) | `m2-b.json` |
+| Inventory and auto-use | Designed, not ticketed | |
 | Combined Actions | Designed in outline, **not in M2** (`combined-actions.md`) | `later-b.json` |
 
 ### M3: Loops and meta progression
 Draft epics: Loop reset, Loop summary screen, Knowledge system, Station map view, Screen flow (menu, game, summary).
 
 ### M4: Narrative and dynamic text
-Draft epics: Narrative moments (triggers and effects, including triggering death causes and danger pauses), Text variants by progress and familiarity, Goals and challenges, Combined Actions (once the action data format exists).
+Draft epics: Narrative moments (triggers and effects, including triggering death causes and danger pauses), Text variants by progress and familiarity, Goals and challenges, Combined Actions.
 
 ### M5: Content and polish
 
@@ -83,4 +87,4 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m2-a.json`, `later.json`, `later-b.json`, `later-c.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `later.json`, `later-b.json`, `later-c.json`.

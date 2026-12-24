@@ -2,7 +2,7 @@
 
 Groups of actions that are frequently taken together (gathering a set of supplies) or in sequence (travelling through intermediary areas). Inspired by the Combined Actions in Terraformental.
 
-**Status: designed in outline, not scheduled.** Not in M2. It depends on the action data format conversation (see `open-questions.md`). Status tags are explained in `README.md`.
+**Status: designed in outline, not scheduled.** Not in M2. The action data format is settled (`action-data-format.md`), and nothing in it blocks this feature. Status tags are explained in `README.md`.
 
 ## Decisions
 
@@ -36,9 +36,9 @@ Groups of actions that are frequently taken together (gathering a set of supplie
 Inclusion and start checks are separate questions (see the table in `queue.md`).
 
 - **[Proposed]** `includeIf` on a component: "should this be part of the group?" Evaluated **once, at queue time**, against **knowledge and completion counts** (meta state), which cannot change while the queue is being built.
-- **[Proposed]** `requires` on an action: "can this start now?" Evaluated **when the action starts**, as for every other action. A failure removes that one action, with the usual log line.
+- **[Proposed]** `requires` on an action: "can this start now?" Evaluated **when the action starts**, as for every other action. A failure removes that one action, and is logged if the action has failure text.
 
-The engine never predicts the queue. The **order of the components** guarantees dependencies: Open Locker comes before Grab Data Disk, so by the time Grab Data Disk starts, the locker is open. If Open Locker fails (for example the player lacks the code), Grab Data Disk fails at its own start check, and the log shows both.
+The engine never predicts the queue. The **order of the components** guarantees dependencies: Open Locker comes before Grab Data Disk, so by the time Grab Data Disk starts, the locker is open. If Open Locker fails (for example the player lacks the code), Grab Data Disk fails at its own start check.
 
 ## Data sketch (not final)
 
@@ -70,4 +70,4 @@ grab_data_disk
 - **[Decided, accepted]** Because expansion happens at queue time, a component that only **becomes known mid-queue** is not picked up. The player re-queues. A hybrid ("pending" slots re-checked when the group's turn comes) is possible later if playtesting shows it matters.
 - **[Open]** Travel routes. A route built from several movement actions conflicts with "leaving a location clears the queue". See `queue.md` and `open-questions.md`.
 - **[Open]** Whether groups can contain other groups.
-- **[Open]** How a group lists its components to the player before the first use, given the knowledge-gating question.
+- **[Open]** How a group lists its components to the player before the first use.

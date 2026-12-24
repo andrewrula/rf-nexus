@@ -48,8 +48,9 @@
 - Settings so far:
   - **[Decided]** low-resource auto-pause: on by default, an off switch to be added eventually
   - **[Decided]** leave-location discard warning: on by default, with a "don't ask again" checkbox
-  - **[Decided]** show familiarity numbers in tooltips: off by default
-  - **[Decided]** item priority for auto-use: wanted later (see `inventory-and-items.md`)
+  - **[Decided]** familiarity information in tooltips: a setting, shown for now, default decided later
+  - **[Decided]** failure pause: none, all, or important only (default)
+  - **[Decided]** item priority for auto-use: High, Mid, Low or None (see `inventory-and-items.md`)
   - debug speed multiplier (dev only, not a player setting)
 
 ## Offline bonus

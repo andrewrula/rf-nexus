@@ -80,8 +80,3 @@ What an action can declare in its data file. Status tags are explained in `READM
 
 - **[Decided]** Objects too large for the inventory: load onto or into a vehicle (for example by forklift), travel between areas in it, unload elsewhere.
 - Combined Actions need no decision now. They can list ordinary action ids and reuse these conditions.
-
-## Replaces
-
-- `queue.md`: the single on/off failure pause, and logging every failure.
-- `locations-and-persistence.md`: the two-way ephemeral or persistent property.

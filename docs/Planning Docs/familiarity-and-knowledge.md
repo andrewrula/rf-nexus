@@ -11,7 +11,8 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Decided]** Benefits apply **immediately within the current loop**. The second airlock is faster than the first even before the player has died.
 - **[Decided]** Familiarity carries across loops (it lives in meta state).
 - **[Decided]** Familiarity is **continuous and invisible**. The only visible effects are shorter durations and changed descriptive text. There are no named tiers.
-- **[Decided]** Familiarity numbers may be added to tooltips, hidden by default (a setting).
+- **[Decided]** Tooltips show familiarity so the player can see the benefit. It is a setting, displayed for now for testing; the default is decided later.
+- **[Decided]** Tool and condition **speed factors** stack multiplicatively with familiarity. See `action-data-format.md`.
 - **[Proposed]** Familiarity is a single number per group. A curve converts it into a duration multiplier: fast early gains that taper off.
 - **[Proposed]** A running action is not disrupted when familiarity improves, because progress is stored as a fraction. It just finishes sooner.
 - **[Proposed]** Text variants declare the familiarity range where they apply (for example "from 5 up to 12"). These thresholds are an authoring tool and never appear on screen.
@@ -62,6 +63,6 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Decided]** Absorbing is a **normal action** (working name **Absorb Nanites**) with effects. It should mostly follow the knowledge rules.
 - **[Decided]** Each absorption is stored as a **flag** in meta state (for example `hasNaniteUpgrade1`). The game checks which flags exist at loop start to decide what changes are needed in the world. That is how "follows the knowledge rules" works.
 - **[Open]** Glitch's upgrades are possessions of Glitch, not knowledge, so they sit against the "knowledge, not possessions" rule; Glitch is the exception.
-- **[Open, deferred by you]** When the player lacks a piece of knowledge, is the action **unavailable** (hidden or locked) or **available but impractical** (for example very slow, or with a chance of failing)? Locking is simpler and gives clearer progression. Blind attempts are more flavorful but add systems. Both could be used for different kinds of knowledge. (Break Down Door is a possible example of "available but impractical".)
+- **[Decided]** Missing knowledge **locks** the action. Actions that are possible but impractical (digging without a shovel) use a speed factor instead.
 - **[Open]** What the meta state should hold overall. Queued as its own design conversation. Candidates now include which resources have been revealed, which actions the player has hidden, and Glitch's upgrades.
 - **[Open]** Narrative moments (triggers and effects) need their own design doc.
