@@ -23,7 +23,7 @@
 - **[Decided]** The personal stockpile **refills from the room's air** at a set rate. The rate is **[PLACEHOLDER]**. At base, a full personal air bar should last about a minute.
 - **[Decided]** The personal stockpile refills **automatically**. If the player is in a room with air and the stockpile is not full, air is "drawn in" naturally over time.
 - **[Decided]** A suit with a built-in air supply only raises the player's **maximum** personal air. It does **not** provide air to the room.
-- **[Proposed]** Each location carries its own air amount and recycler rate in the run state, so the whole station is reset each loop. This is a new kind of per-location state, which the locations conversation needs to cover.
+- **[Decided]** Air is tracked per **air zone**, not per location, and zones keep updating when the player is elsewhere. See `locations-and-persistence.md`.
 - **[Decided]** Whether an area can be given air depends on the area. There will be actions to, for example, **turn on an air recycler** in an area where it was damaged or disabled. Each damaged recycler is handled **individually**, based on the narrative situation.
 - **[Open]** How fast each recycler refills a room.
 

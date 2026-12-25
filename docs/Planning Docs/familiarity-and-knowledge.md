@@ -55,6 +55,8 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Decided]** Knowledge can change how things are shown. Example: the Check Label action permanently renames the "Injector" to "Healing Nanites", and on the next loop the label is already checked. It is also the first, simple tutorial for how knowledge works. See `first-playable-content.md`.
 - **[Proposed]** Knowledge is stored in meta state as simple named entries (for example `knows_airlock_code`, `knows_repair_pump`).
 - **[Proposed]** Knowledge is learned by completing actions ("learn" is one more kind of action effect).
+- **[Decided]** Discoveries such as the vent persist across loops.
+- **[Proposed]** Locations and connections are learned as knowledge. See `locations-and-persistence.md`.
 - **[Proposed]** Knowledge slots into prerequisites. An action can require items and can also require knowledge.
 - **[Proposed]** The station map is a view over knowledge. Each location and connection the player has learned counts as a known fact, so the map needs no new engine concepts.
 - **[Proposed]** Every loop starts from a fixed template. Only narrative moments modify it, so there is no generic starting-bonus system to build.

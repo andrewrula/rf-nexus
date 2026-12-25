@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Add active effects to the run state",
+    "epic": "Active effects",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** gives machines a way to run on their own. First the data and the switch that starts them.\n\n### Steps\n1. Create `src/data/effects.js` with one entry, `bottle_machine`: `location`, `item` (`water_bottle`), `intervalSeconds` 10, `cap` 5. Add it to `defs`.\n2. Add `activeEffects` (empty object) to the run state. `stock` comes from the location stock ticket.\n3. Handle effect type `startEffect` with an `effect` id: set `state.activeEffects[id]` to `{ elapsedMs: 0 }`.\n4. Add the field to `docs/state.md` and the file to `docs/data-files.md`.\n\n### Watch out for\n- Starting one that is already running changes nothing.\n- Unknown effect ids throw.",
+    "doneWhen": "Completing a start action switches the machine on once.",
+    "test": "Complete a start action twice and check there is one entry whose timer was not reset."
+  },
+  {
+    "title": "Advance active effects each step",
+    "epic": "Active effects",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** makes the machine produce while game time passes, wherever the player is.\n\n### Steps\n1. Create `src/engine/effects.js` with `stepEffects(state, defs)`.\n2. For each active effect add `STEP_MS` to `elapsedMs`.\n3. At the interval, subtract the interval and add 1 of its item to the stock at its `location`, never above the cap.\n4. Call it from `stepGame` right after the Wait step.\n\n### Watch out for\n- A missing stock count is 0.\n- At the cap, keep the timer from growing without limit.",
+    "doneWhen": "The machine adds one bottle to its location per 10 game seconds, up to 5.",
+    "test": "Step while standing elsewhere and check the count and the cap."
+  },
+  {
+    "title": "Let a pickup action collect from stock",
+    "epic": "Active effects",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** lets the player pick up one item from where they are standing.\n\n### Steps\n1. Add a condition `{ stock, amount }` to `isConditionMet`, reading the stock at `state.location`.\n2. Add effect type `takeStock` with a `stock` item id that removes 1 there.\n3. Make a test action that requires 1 `water_bottle` in stock, takes it, and adds one to the inventory.\n\n### Watch out for\n- Stock never goes below 0.\n- A full inventory must block the pickup, so nothing is taken and lost.",
+    "doneWhen": "Pickup moves one item from the location to the inventory, and fails when empty or full.",
+    "test": "Tests for success, empty stock and a full inventory."
+  }
+]

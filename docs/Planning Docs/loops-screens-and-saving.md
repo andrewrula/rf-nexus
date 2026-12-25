@@ -6,6 +6,8 @@
 - **[Decided]** On death the player is told that they died, how they died, some information about that loop, and can **start a new loop** or **exit to the menu**.
 - **[Decided]** For the first version (M1) this is a quick popup along the lines of: "You died because of ... Total Run Time: ... Start New Loop?". The full summary screen stays in M3.
 - **[Decided]** Death is detected in `stepGame`, which records the cause and the time of death.
+- **[Decided]** The player gets an **"end this loop"** button, so a hopeless loop need not be waited out.
+- **[Proposed]** It ends the loop through `killPlayer` with its own cause, after a confirmation.
 - **[Proposed]** The popup draws from a small summary object (death message and run time in milliseconds). The M3 summary screen grows the same object.
 - **[Proposed]** One loop summary screen serves both outcomes (death and completion), with a different headline and message for each.
 - **[Proposed]** Run state keeps a few counters during the loop so the summary has something to report.

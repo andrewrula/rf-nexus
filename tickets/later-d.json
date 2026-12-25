@@ -1,0 +1,24 @@
+[
+  {
+    "title": "Add an endLoop(state, defs) function",
+    "epic": "End this loop",
+    "milestone": "Later",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** lets the player give up on a hopeless loop.\n\n### Steps\n1. Add a `gave_up` cause to `deaths.js` with a message and a priority.\n2. Export `endLoop(state, defs)` that calls `killPlayer` with it.\n\n### Watch out for\n- An already finished loop is unchanged.",
+    "doneWhen": "The loop ends with the `gave_up` cause.",
+    "test": "Test a running loop and an already dead one."
+  },
+  {
+    "title": "Add the \"End this loop\" button",
+    "epic": "End this loop",
+    "milestone": "Later",
+    "labels": [
+      "UI"
+    ],
+    "description": "**What this does:** puts the function on screen.\n\n### Steps\n1. Add the button.\n2. Ask for confirmation inside the page before ending.\n3. The existing death popup then shows.\n\n### Watch out for\n- Needs `endLoop` and the M1 UI.",
+    "doneWhen": "Confirming ends the loop; cancelling changes nothing."
+  }
+]

@@ -10,7 +10,7 @@ How the player lines up actions, how they start, and what happens when they cann
 
 ## Shape
 
-- **[Proposed]** `state.current` is the running action (`{ actionId, progress }`, as today) or `null`.
+- **[Proposed]** `state.current` is the running action (`{ actionId, progress }`, plus `group` if it came from a Combined Action) or `null`.
 - **[Proposed]** `state.queue` is a flat list of entries waiting behind it, next first. Each entry is `{ actionId }`. The running action is not in the list. For display, the running action is shown first, then the queue in order.
 - **[Proposed]** Progress is not stored on queue entries. Saved progress lives in `state.partialProgress`, keyed by action id, exactly as before.
 - **[Proposed]** Entries created by a Combined Action will carry an optional group tag so the UI can draw them together (see `combined-actions.md`).
@@ -85,8 +85,11 @@ Three different questions are answered at three different times:
 
 ## Leaving a location
 
-- **[Decided]** The queue is generally cleared when the player leaves a location, because the available actions change.
-- **[Open]** Movement actions themselves cause the location change, so a travel route built as several moves (and Combined Actions that string moves together) would be erased after the first move. Proposal: on a location change, keep entries that belong to the same Combined Action instance as the move that just finished. See `open-questions.md`.
+- **[Decided]** When a movement action **completes**, the queue keeps only the entries from the **same Combined Action** as that move. Everything else is cleared.
+- **[Decided]** A move queued by hand belongs to no group, so it clears the whole queue.
+- **[Decided]** The group tag stays with an action whether it is running or queued, so an interrupted step returns to its group.
+- **[Decided]** A non-movement action added to the front runs, then the group resumes.
+- **[Decided]** A movement action added to the front counts as choosing to leave: the rest of the group is cleared when it finishes.
 
 ## Not designed yet
 

@@ -35,7 +35,7 @@ Full detail is in `queue.md`. In short:
   - It stops at a fixed point one small step before completion.
   - It leaves the queue when it stops, but its saved progress remains. The player re-adds it to finish it.
   - Priming earns no familiarity until the action truly completes.
-- **[Decided]** Leaving a location generally clears the queue. **[Open]** exception for travel routes (see `queue.md`).
+- **[Decided]** A finished move clears the queue, except entries from the same Combined Action. See `queue.md`.
 - **[Decided]** Drag-and-drop reordering is not planned for now.
 
 ## Wait

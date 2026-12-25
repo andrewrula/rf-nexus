@@ -1,0 +1,145 @@
+[
+  {
+    "title": "Add the locations and air zones data",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** writes down the tutorial places as data. A **location** is where you are. An **air zone** is the air you breathe, and several locations can share one. See `docs/Planning Docs/locations-and-persistence.md`.\n\n### Steps\n1. Create `src/data/locations.js` and export `locations`, one entry each for `fire_room`, `vent_entrance`, `vent_2` and `control_room`, with `id`, `name` and `airZone`.\n2. Create `src/data/airZones.js` and export `airZones` with `fire_area` and `control`, each with an `id` and `name`.\n3. In the locations file also export `startLocation`, set to `fire_room`.\n4. Add all three to `defs`.\n5. Add both files to `docs/data-files.md`.\n\n### Watch out for\n- The three fire-side locations use `fire_area`.\n- No air amounts yet. Their numbers belong to the resource needs conversation.",
+    "doneWhen": "`defs` holds the four locations, two zones and the start location.",
+    "test": "`tests/locations.test.js`: every location's `id` matches its key and its `airZone` exists in `airZones`; `startLocation` exists in `locations`."
+  },
+  {
+    "title": "Add the current location to the run state",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** makes the loop remember where the player is.\n\n### Steps\n1. In `createRunState`, add `location`, set to `null`.\n2. In `startNewLoop(defs)`, set it to `defs.startLocation` before returning the state.\n3. Add `location` to `docs/state.md`.\n\n### Watch out for\n- `createRunState` only receives the needs, so the starting place is set in `startNewLoop`.\n- Make sure the page (when built) always creates states through `startNewLoop`.",
+    "doneWhen": "A new loop starts in the fire room.",
+    "test": "In `tests/loop.test.js`: a new loop has `location` equal to `defs.startLocation`."
+  },
+  {
+    "title": "Only allow actions in their locations",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** gives actions an optional `locations` list. Elsewhere they are hidden and cannot start.\n\n### Steps\n1. In `requirements.js`, write a helper `isHere(state, action)`. No `locations` means true.\n2. Use it in `checkRequirements`, returning a short reason when it is false.\n3. Use it in `isActionVisible`, returning false.\n\n### Watch out for\n- Needs the visibility and requirements tickets from `m2-b.json`.\n- An action with no list, such as Drink Water today, must behave as before.",
+    "doneWhen": "A located action is hidden and fails to start anywhere else.",
+    "test": "Test one action limited to `control_room` from both `fire_room` and `control_room`."
+  },
+  {
+    "title": "Add the move effect",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** lets completing an action change the location. Movement is an ordinary action with one extra effect.\n\n### Steps\n1. In `applyEffect`, handle type `move` with a `to` field.\n2. If `to` is not in `defs.locations`, throw an error naming it.\n3. Otherwise set `state.location`.\n\n### Watch out for\n- Needs the effects-by-type ticket.\n- Do not clear the queue here. That has its own tickets.",
+    "doneWhen": "Finishing a move action changes the location.",
+    "test": "Run a test move action to completion and check `location`; an unknown `to` throws."
+  },
+  {
+    "title": "Add the tutorial movement actions",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** adds the six movement actions from the table in `locations-and-persistence.md`.\n\n### Steps\n1. In `actions.js` add `climb_into_vent`, `climb_out`, `crawl_deeper`, `crawl_back` and `drop_through_hatch`.\n2. Add one `go_through_door` action for each side (two ids), since a move has one destination.\n3. Give each a `locations` list, a `move` effect and a placeholder `durationSeconds` with a comment saying so.\n4. `climb_into_vent` is visible only with the flag `found_vent`. Both door actions require the flag `door_unlocked`.\n\n### Watch out for\n- The hatch is one way: there is no action back up.\n- The door needs no close action. It is only ever unlocked, never left open.",
+    "doneWhen": "You can walk the vent route and the unlocked door, but cannot go back through the hatch.",
+    "test": "A test that steps through the route and checks each location, and that the door actions fail while locked."
+  },
+  {
+    "title": "Add the explore and door code actions",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Data",
+      "Testing"
+    ],
+    "description": "**What this does:** adds the two actions that open the routes: one finds the vent, one unlocks the door.\n\n### Steps\n1. Add `explore_fire_room` in the fire room, with a `setFlag` effect for `found_vent` and a limit of 1 per loop.\n2. Add `enter_door_code`, available in the fire room and control room, setting `door_unlocked`.\n3. Add short placeholder `completeText` to both.\n\n### Watch out for\n- `found_vent` resets each loop for now. It becomes permanent knowledge after the meta state conversation.\n- The code requirement is also knowledge, so leave the action unrestricted for now.",
+    "doneWhen": "Exploring reveals Climb into Vent, and entering the code unlocks the door.",
+    "test": "Check visibility of `climb_into_vent` before and after exploring, and the door flag after entering the code."
+  },
+  {
+    "title": "Clear room progress when the player moves",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** implements the `room` clear rule: saved progress on those actions is lost on leaving.\n\n### Steps\n1. Write `clearRoomProgress(state, defs)`.\n2. It deletes `partialProgress` entries for actions whose `progressClear` is `room`.\n3. Call it from the `move` effect.\n\n### Watch out for\n- Other rules keep their progress.\n- Needs the progress clear rules ticket.",
+    "doneWhen": "After a move, `room` progress is gone and `loop` progress stays.",
+    "test": "Save progress for one action of each rule, move, and compare."
+  },
+  {
+    "title": "Add wouldLoseProgress(state, defs)",
+    "epic": "Locations and movement",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** answers whether leaving now would throw away progress, so the UI can warn first.\n\n### Steps\n1. Export `wouldLoseProgress(state, defs)` next to `clearRoomProgress`.\n2. Return true if any saved entry belongs to a `room` action.\n3. Return false otherwise.\n\n### Watch out for\n- It only reads.\n- The warning box and its \"don't ask again\" setting are later UI tickets.",
+    "doneWhen": "True only when `room` progress is saved.",
+    "test": "One test for true, one for false."
+  },
+  {
+    "title": "Keep the group tag on running and queued actions",
+    "epic": "Travel and the queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** lets a queue entry carry an optional `group` (`{ id, instance }`) that is not lost when it starts or is pushed back. Combined Actions will set it later.\n\n### Steps\n1. Let `queueAction` accept an optional `group` and store it on the entry.\n2. When `advanceQueue` starts an entry, copy its `group` onto `state.current`.\n3. In `queueActionFront`, keep the group on the entry you put back in the queue.\n\n### Watch out for\n- The newly inserted front action gets no group.\n- Actions queued by hand have no group.",
+    "doneWhen": "A grouped action keeps its tag through starting and front insertion.",
+    "test": "Queue a grouped action, start it, push another to the front, and check the tag on the returned entry."
+  },
+  {
+    "title": "Clear the queue when a move finishes",
+    "epic": "Travel and the queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** applies the travel rule: a finished move keeps only entries from its own group.\n\n### Steps\n1. Write `clearQueueAfterMove(state, group)` in `queue.js`.\n2. With no group, empty the queue.\n3. Otherwise keep entries whose group `id` and `instance` both match.\n4. Call it when an action with a `move` effect completes.\n\n### Watch out for\n- Read the move's group before `state.current` is set to `null`.\n- Two copies of the same Combined Action have different instances.",
+    "doneWhen": "Hand-queued moves empty the queue; grouped moves keep their group.",
+    "test": "One test for each, including a second instance that gets removed."
+  },
+  {
+    "title": "Test front insertion during a Combined Action",
+    "epic": "Travel and the queue",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Testing"
+    ],
+    "description": "**What this does:** locks in the two agreed behaviors with tests, using hand-set group tags.\n\n### Steps\n1. Test a non-movement action added to the front: it runs, then the interrupted step resumes with its progress and the group continues.\n2. Test a movement action added to the front: when it finishes, the rest of the group is cleared.\n\n### Watch out for\n- If a test fails, fix the earlier two tickets rather than the test.",
+    "doneWhen": "Both behaviors are covered and pass.",
+    "test": "The two tests above."
+  },
+  {
+    "title": "Add location stock to the run state",
+    "epic": "Location stock",
+    "milestone": "M2: Core systems",
+    "labels": [
+      "Engine",
+      "Testing"
+    ],
+    "description": "**What this does:** records how many of each item are waiting at each location, for example `state.stock.control_room.water_bottle`.\n\n### Steps\n1. Let a location have an optional `stock` object of item counts.\n2. Add `stock` (empty object) to `createRunState`.\n3. In `startNewLoop`, copy each location's starting stock into it.\n4. Add `stock` to `docs/state.md` and `docs/data-files.md`.\n\n### Watch out for\n- **Copy** the counts. If the state points at the data object, one loop's pickups change every later loop.\n- Do this before the active effect tickets.",
+    "doneWhen": "Each new loop has fresh stock from data.",
+    "test": "Change stock in one loop, start another, and check it is back to the data value."
+  }
+]

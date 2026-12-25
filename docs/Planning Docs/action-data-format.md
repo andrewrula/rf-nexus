@@ -13,7 +13,7 @@ What an action can declare in its data file. Status tags are explained in `READM
 | Field | Meaning | Default |
 |---|---|---|
 | `id`, `name`, `durationSeconds` | As today | required |
-| `locations` | One, several or everywhere | not designed yet (locations conversation) |
+| `locations` | List of location ids where it can be done | everywhere |
 | `visibleWhen` | Conditions for the button to show | always shown |
 | `requires` | Conditions to start | none |
 | `consumes` | Items taken: `{ item, amount, payments }` | none |
@@ -63,12 +63,15 @@ What an action can declare in its data file. Status tags are explained in `READM
 - **[Decided]** Avoid multiple outputs from one action. Drop items and pick each up separately.
 - **[Proposed]** If an action does yield more than fits, keep what fits. It fails to start only when nothing fits.
 - **[Decided]** Most world changes (air restored, drain rate changed) are handled through state flags.
-- **[Proposed]** Effect types: restore, move, learn, add item, set world flag, unlock, rename, start active effect.
+- **[Decided]** An action has a **list** of effects, applied on completion.
+- **[Decided]** Common outcomes: **learn** (permanent), **set flag** (this loop), **add item** (taken from the location's stock).
+- **[Decided]** The newly available action states what it waits for. There is **no separate unlock effect**.
+- **[Proposed]** Other types: restore, move, take stock, rename, start active effect.
 
 ## Active effects
 
 - **[Decided]** Things such as a machine making a bottle every 10 seconds (up to a cap) run independently of player actions, and keep running after the player leaves the room.
-- **[Proposed]** They run on game time, and output waits at the machine until picked up.
+- **[Decided]** They run on game time, and output goes into the stock of the machine's location, up to a cap.
 
 ## Failures and text
 

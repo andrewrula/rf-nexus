@@ -65,3 +65,11 @@ Covers things the player carries, and how they interact with resources and actio
 
 - Prerequisites: see `queue.md` and `time-and-actions.md`.
 - Persistence: inventory (and cooldowns) are run state, so a save holds them. See `loops-screens-and-saving.md`.
+
+## Items in the world
+
+- **[Decided]** Each location has a stock count per item. Items can be created during a loop by machines.
+- **[Decided]** There is **no drop action**. Putting an item somewhere is an ordinary action that costs the item.
+- **[Decided]** Carried items come with you. Later this includes what is in a vehicle you are in.
+- **[Decided]** Large movable modules (water or air recyclers, food fabricator, battery printer) can be installed in places.
+- **[Decided]** Machines can gain options (ration packs, later Slop). Different items restoring the same resource each have their own cap, which extends how long supplies last where there is no water or food source.

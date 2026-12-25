@@ -18,7 +18,7 @@ Each ticket has a short description, a "done when" line, and a test where the ou
 ## Milestones (draft)
 
 ### Design phase (before M1 completes)
-Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversations 1 (queue), 2 (tick loop), 3 (inventory and auto-use) and 4 (action data format) are done. Locations and movement is next. Still-to-write docs: text model, narrative moments and goals, early content milestones.
+Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversations 1 (queue), 2 (tick loop), 3 (inventory and auto-use), 4 (action data format) and 5 (locations and movement, tutorial area) are done. Meta state is next. Still-to-write docs: text model, narrative moments and goals, early content milestones.
 
 ### M0: Project setup
 Complete. Repo, structure, tests, board, issue template, CI workflow.
@@ -64,6 +64,9 @@ Draft epics: Multiple actions and resources, **Queue**, **Start checks and failu
 | Progress rules and limits | Ticketed (2 tickets); `room` and `never` wait for later conversations | `m2-b.json` |
 | Speed factors | Ticketed (1 ticket) | `m2-b.json` |
 | Active effects | Ticketed (3 tickets) | `m2-b.json` |
+| Locations and movement | Ticketed (8 tickets) | `m2-c.json` |
+| Travel and the queue | Ticketed (3 tickets) | `m2-c.json` |
+| Location stock and machines | 1 new ticket, 3 rewritten | `m2-c.json`, `m2-b-updates.json` |
 | Inventory and auto-use | Designed, not ticketed | |
 | Combined Actions | Designed in outline, **not in M2** (`combined-actions.md`) | `later-b.json` |
 
@@ -87,4 +90,4 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `later.json`, `later-b.json`, `later-c.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`. They are no longer kept in the repo.

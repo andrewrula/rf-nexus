@@ -3,25 +3,49 @@
 ## Locations
 
 - **[Decided]** The game has locations. A "scene" is a location.
-- **[Decided]** Almost all actions are **location-sensitive**: they can be done only in their location. A few work anywhere (Wait is the clear example).
-- **[Decided]** Moving between locations is done by specific **movement actions**. Movement is an ordinary action with a duration, so time still passes only through actions.
-- **[Proposed]** Each action definition declares where it can be done. The UI shows only the actions available in the current location.
-- **[Decided]** The loop starts in a burning room (see `first-playable-content.md`).
-- **[Decided]** Places now mentioned: the room where the player wakes, a control room (sealed off from the fire area, behind a coded door, with a terminal that holds the door code), a vent route to the control room, and a boss's desk (location not given).
-- **[Proposed]** Earlier station layout (not confirmed, and to be revisited against the burning room opening):
-  - **Sleeping quarters**, where the character wakes with no memory (is this the burning room?)
-  - **Corridor**, a hub connecting the rest
-  - **Galley**, for food and water
-  - **Life support room**, tied to the air supply
-- **[Decided]** The first playable proof of concept needs at least two locations joined by a movement action.
-- **[Decided]** The **tutorial area** has the burning room, the control room, and a **few small areas in the vents** to navigate through.
-- **[Decided]** All of these rooms have air at the start. Only the **control room** has a consistent air supply before the fire goes out.
-- **[Decided]** The room the player wakes in **is** the burning room (the fire room).
-- **[Decided, for now]** The small vent areas are **joined to the fire room** and **share its air**.
-- **[Decided, for now]** The player goes through a **hatch** to reach the control room. This marks that they are switching air supplies.
-- **[Open]** Names for the rooms, and how the vent areas connect. Whether the hatch and the coded door are the same way into the control room.
-- **[Open]** The detailed location and movement design (how locations connect, what a map needs). Queued as a design conversation. See `open-questions.md`.
-- **[Decided]** The layout beyond the tutorial area is **not determined yet**. The tutorial area is designed first, and the rest of the station comes after.
+- **[Decided]** Almost all actions are **location-sensitive**. A few work anywhere (Wait).
+- **[Decided]** Moving is done by **movement actions**: ordinary actions with a duration and a move effect. Travel has no per-loop limit.
+- **[Decided]** The loop starts in the fire room. The first proof of concept needs at least two locations.
+- **[Proposed]** The earlier wider layout (sleeping quarters, corridor, galley, life support) is to be revisited. **[Decided]** Nothing beyond the tutorial area is determined yet.
+
+## Tutorial area
+
+- **[Decided]** Fire room, a few small vent areas, and the control room. The **hatch** and the **coded door** are ways through, not locations.
+- **[Proposed]** Names and movement actions:
+
+| From | Action | To | Needs |
+|---|---|---|---|
+| Fire Room | Climb into Vent | Vent Entrance | Vent discovered |
+| Vent Entrance | Climb Out | Fire Room | Nothing |
+| Vent Entrance | Crawl Deeper | Vent 2 | Nothing |
+| Vent 2 | Crawl Back | Vent Entrance | Nothing |
+| Vent 2 | Drop Through Hatch | Control Room | One way |
+| Fire Room or Control Room | Go Through Door | The other | Door unlocked |
+
+- **[Decided]** The vent is revealed after some exploring of the fire room. Once found, it **stays known across loops**.
+- **[Decided]** The hatch is **one way**: it closes after you drop through.
+- **[Decided]** Entering the door code unlocks the door for the rest of the loop. The door **closes itself after each passage** (explained in narrative text), so the two rooms never share air.
+- **[Decided]** A dead end where the only option is to die is acceptable. It teaches what to avoid.
+- **[Proposed]** The terminal that gives the code can never be blocked.
+- **[Decided]** Basic food and water supplies go in the control room. **[Open]** What they are.
+
+## Locations and air zones
+
+- **[Decided]** A **location** is where you are. An **air zone** is the air you breathe. Each location names its zone.
+- **[Decided]** The fire room and vents share one zone. The control room is another.
+- **[Proposed]** A zone tracks its air amount, whether it is burning and whether its recycler is on.
+- **[Decided]** Air and other events **keep updating in places the player is not in**.
+- **[Proposed]** Facts such as "door unlocked" are loop-wide flags, not owned by one room.
+
+## Items in locations
+
+- **[Decided]** Each location keeps a **stock count per item**. It starts from data, pickups take from it, and machines add to it up to a cap. It resets each loop.
+- **[Decided]** Per-loop limits remain for things such as unlocking or detonating.
+- See `inventory-and-items.md`.
+
+## Map knowledge
+
+- **[Proposed]** A location is learned on first entry and a connection when first discovered, including whether it is one way. A map view can be built from this later.
 
 ## What resets, what persists
 
@@ -34,7 +58,7 @@
 - **[Decided]** Each one is stored as a **data flag** in meta state (for example `hasNaniteUpgrade1`). When a loop starts, the game checks which flags are present or absent to decide what changes the new world needs.
 - **[Decided]** The list of these flags lives in **meta state**.
 - **[Open]** Exact flag names and how they are applied when a new loop's world is built.
-- **[Decided]** Each room has its own air supply, and some areas have none (see `survival.md`). Most stable locations have an air recycler.
+- **[Decided]** Some areas have no air (see `survival.md`). Most stable locations have an air recycler.
 - **[Decided]** Completed actions carry over the **knowledge** gained, but **not changes to the world state**, including repairs and items. Example: the player remembers the door code, but the door is locked again at the start of every loop.
 - **[Decided]** The vent route stays available after the player knows the code. It is a simple pathway for now and can get more actions later.
 - **[Decided]** Leaving a location clears the queue.

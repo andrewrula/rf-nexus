@@ -69,8 +69,9 @@ Working names and a working order. These are the actions a first-time player mee
 - **[Decided]** There is a long route to the control room, and it goes through the **vents** (a simple pathway for now).
 - **[Decided]** The vent route still exists after the player learns the door code. More things to do there can be added later.
 - **[Decided]** The control room is sealed off from the rest of the area.
+- **[Decided]** A "Climb into Vent" action appears after some exploring of the fire room, and stays known in later loops.
 - **[Decided, for now]** The room the player wakes in is the burning room. The vents share its air, and the player goes through a **hatch** to the control room, which marks a change of air supply.
-- **[Open]** Whether the hatch is the same way in as the coded door, or the end of the vent route.
+- **[Decided]** The hatch (end of the vents, one way) and the coded door are separate ways in. The door closes itself after each passage.
 - **[Decided]** The **door code is found in the terminal in the control room**, and learning it is **persistent**. So the first time, the player reaches the control room through the vents. Eventually the player knows the code and gets in much more quickly.
 
 ## Learning across loops
