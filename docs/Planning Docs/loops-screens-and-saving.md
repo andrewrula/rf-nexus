@@ -3,11 +3,10 @@
 ## Loop end
 
 - **[Decided]** A loop ends when the player completes the entire game or dies. A death comes from one of the shared death causes (see `survival.md`).
+- **[Decided]** An **"end this loop"** button also ends a loop. It keeps everything that dying would, with its own flavor text. Each new loop adds 1 to `loopNumber`.
 - **[Decided]** On death the player is told that they died, how they died, some information about that loop, and can **start a new loop** or **exit to the menu**.
 - **[Decided]** For the first version (M1) this is a quick popup along the lines of: "You died because of ... Total Run Time: ... Start New Loop?". The full summary screen stays in M3.
 - **[Decided]** Death is detected in `stepGame`, which records the cause and the time of death.
-- **[Decided]** The player gets an **"end this loop"** button, so a hopeless loop need not be waited out.
-- **[Proposed]** It ends the loop through `killPlayer` with its own cause, after a confirmation.
 - **[Proposed]** The popup draws from a small summary object (death message and run time in milliseconds). The M3 summary screen grows the same object.
 - **[Proposed]** One loop summary screen serves both outcomes (death and completion), with a different headline and message for each.
 - **[Proposed]** Run state keeps a few counters during the loop so the summary has something to report.
@@ -32,14 +31,15 @@
 - **[Decided]** The player can **export and import** a save manually (for backups and for moving between platforms later).
 - **[Decided]** The design supports **multiple save slots**, but the first version has one slot.
 - **[Proposed]** Name the storage keys per slot from the start, so adding slots later needs no migration.
-- **[Proposed]** Both run state and meta state are saved (queue, location, resources, inventory, in-progress actions, and permanent progress).
+- **[Decided]** Each save file holds both run state and meta state. Settings are per client and sit outside it.
 - **[Proposed]** Meta state changes live during a loop (familiarity, persistent progress), so saving happens regularly: after each completed action, when the game pauses, and when the tab is hidden. Never on every tick.
 - **[Proposed]** All state is plain data so it saves and reloads directly.
 - **[Proposed]** Every save has a **version number** so old saves can be recognized and upgraded after game updates.
 - **[Proposed]** Saving goes through one storage module (browser storage now, files on Steam later; cloud saves possible there).
 - **[Proposed]** A "last saved at" timestamp is included in the save data. It costs one field and keeps the offline-bonus option open.
 - **[Proposed]** Safety: keep the previous save as a backup when writing a new one, and check a save is readable before loading it, so a corrupted save falls back to the backup.
-- **[Proposed]** Deleting: "New game" overwrites the save after a confirmation, and settings has a separate "Delete save" that also asks first.
+- **[Decided]** "New game" creates a new save file with its own blank meta state. It is not the same as a new loop.
+- **[Proposed]** With one slot, "New game" replaces the old save after a confirmation. Settings has a separate "Delete save" that also asks first.
 - **[Proposed]** Resuming starts **paused**, with the "Paused" indicator, and the player presses spacebar to continue.
 - **[Open]** What happens to a save when the player dies (cleared, kept until the new loop starts, or kept as the final state until they choose).
 - **[Open]** Whether export/import ships in the first version of saving or shortly after. Queued as the saving conversation.

@@ -13,13 +13,14 @@ What an action can declare in its data file. Status tags are explained in `READM
 | Field | Meaning | Default |
 |---|---|---|
 | `id`, `name`, `durationSeconds` | As today | required |
-| `locations` | List of location ids where it can be done | everywhere |
+| `locations` | One, several or everywhere | not designed yet (locations conversation) |
 | `visibleWhen` | Conditions for the button to show | always shown |
 | `requires` | Conditions to start | none |
 | `consumes` | Items taken: `{ item, amount, payments }` | none |
 | `effects` | What happens on completion | empty list |
-| `progressClear` | `immediate`, `room`, `loop` or `never` | `loop` (proposed) |
+| `progressClear` | `immediate`, `room`, `loop` or `neverReset` | `loop` (proposed) |
 | `limitPerLoop` | Completions allowed per loop | unlimited |
+| `onceEver` (working name) | Can be completed once per save, checked against the completion count | false |
 | `speedFactors` | `{ when, factor }` entries | none |
 | `familiarityGroup` | Own or shared group | its own |
 | `important` | A failure may pause the game | false |
@@ -37,13 +38,14 @@ What an action can declare in its data file. Status tags are explained in `READM
 
 ## Progress
 
-- **[Decided]** `immediate` loses progress on cancel. `room` clears on leaving the location. `loop` clears when the loop ends. `never` is kept across loops (and covers once-ever actions).
-- **[Decided]** Physical changes never carry over, including repairs and consumed items. At the start of a loop only player knowledge has changed (Glitch upgrade flags remain the earlier exception).
-- **[Proposed]** So an action that consumes items should not be tagged `never`.
+- **[Decided]** `immediate` loses progress on cancel. `room` clears on leaving the location. `loop` clears when the loop ends. `neverReset` is kept across loops, and its progress is written directly to meta state.
+- **[Decided]** Physical changes never carry over, including repairs and consumed items. At the start of a loop only meta state has changed. Knowledge (including absorbed upgrades) can change how areas are built.
+- **[Decided]** An action that consumes items cannot be `neverReset`. A test checks every action and fails `npm test` if one breaks this.
 
 ## Limits
 
 - **[Decided]** Many actions are limited per loop (5 bottles on a table, unlocking a door, detonating an explosive). Travel is unlimited.
+- **[Decided]** Some actions are once ever (`onceEver`), separate from per-loop limits.
 
 ## Speed
 
@@ -63,15 +65,12 @@ What an action can declare in its data file. Status tags are explained in `READM
 - **[Decided]** Avoid multiple outputs from one action. Drop items and pick each up separately.
 - **[Proposed]** If an action does yield more than fits, keep what fits. It fails to start only when nothing fits.
 - **[Decided]** Most world changes (air restored, drain rate changed) are handled through state flags.
-- **[Decided]** An action has a **list** of effects, applied on completion.
-- **[Decided]** Common outcomes: **learn** (permanent), **set flag** (this loop), **add item** (taken from the location's stock).
-- **[Decided]** The newly available action states what it waits for. There is **no separate unlock effect**.
-- **[Proposed]** Other types: restore, move, take stock, rename, start active effect.
+- **[Proposed]** Effect types: restore, move, learn, add item, set world flag, unlock, rename, start active effect.
 
 ## Active effects
 
 - **[Decided]** Things such as a machine making a bottle every 10 seconds (up to a cap) run independently of player actions, and keep running after the player leaves the room.
-- **[Decided]** They run on game time, and output goes into the stock of the machine's location, up to a cap.
+- **[Proposed]** They run on game time, and output waits at the machine until picked up.
 
 ## Failures and text
 

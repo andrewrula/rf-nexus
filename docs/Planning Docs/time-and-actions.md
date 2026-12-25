@@ -17,7 +17,7 @@ The queue itself (adding, cancelling, stacking, failing, consumption) is covered
 - **[Decided]** The player can cancel a running action and keep its partial progress.
 - **[Decided]** Cancelling saves only the cancelled action's progress. It must never erase the saved progress of other actions. (A bug in the first version did; a ticket fixes it.)
 - **[Decided]** Progress is stored as a **fraction (0 to 1)**, not seconds, so familiarity changing an action's duration mid-action does not break it.
-- **[Decided]** Each action declares when partial progress clears: `immediate`, `room`, `loop` or `never`. See `action-data-format.md`.
+- **[Decided]** Each action declares when partial progress clears: `immediate`, `room`, `loop` or `neverReset`. See `action-data-format.md`.
 - **[Decided]** Familiarity is earned only on true completion, so cancelling cannot be exploited.
 - **[Proposed]** Cancelling the running action leaves the rest of the queue alone and the next entry starts. Cancelling a queued entry removes only that entry. Nothing "becomes invalid", because anything that cannot run simply fails at its own start. This replaces the earlier open question about clearing everything behind a cancelled action.
 - **[Proposed]** An action that runs out of items partway through stops and keeps its progress, like a cancel (see `queue.md`).
@@ -35,7 +35,7 @@ Full detail is in `queue.md`. In short:
   - It stops at a fixed point one small step before completion.
   - It leaves the queue when it stops, but its saved progress remains. The player re-adds it to finish it.
   - Priming earns no familiarity until the action truly completes.
-- **[Decided]** A finished move clears the queue, except entries from the same Combined Action. See `queue.md`.
+- **[Decided]** Leaving a location clears the queue, except entries from the same Combined Action as the finished move (see `queue.md`).
 - **[Decided]** Drag-and-drop reordering is not planned for now.
 
 ## Wait

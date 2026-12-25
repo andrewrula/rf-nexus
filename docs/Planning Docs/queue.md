@@ -10,7 +10,7 @@ How the player lines up actions, how they start, and what happens when they cann
 
 ## Shape
 
-- **[Proposed]** `state.current` is the running action (`{ actionId, progress }`, plus `group` if it came from a Combined Action) or `null`.
+- **[Proposed]** `state.current` is the running action (`{ actionId, progress }`, as today) or `null`.
 - **[Proposed]** `state.queue` is a flat list of entries waiting behind it, next first. Each entry is `{ actionId }`. The running action is not in the list. For display, the running action is shown first, then the queue in order.
 - **[Proposed]** Progress is not stored on queue entries. Saved progress lives in `state.partialProgress`, keyed by action id, exactly as before.
 - **[Proposed]** Entries created by a Combined Action will carry an optional group tag so the UI can draw them together (see `combined-actions.md`).
@@ -85,11 +85,9 @@ Three different questions are answered at three different times:
 
 ## Leaving a location
 
-- **[Decided]** When a movement action **completes**, the queue keeps only the entries from the **same Combined Action** as that move. Everything else is cleared.
-- **[Decided]** A move queued by hand belongs to no group, so it clears the whole queue.
-- **[Decided]** The group tag stays with an action whether it is running or queued, so an interrupted step returns to its group.
-- **[Decided]** A non-movement action added to the front runs, then the group resumes.
-- **[Decided]** A movement action added to the front counts as choosing to leave: the rest of the group is cleared when it finishes.
+- **[Decided]** The queue is cleared when the player leaves a location, apart from the case below.
+- **[Decided]** When a move finishes, the queue keeps only entries from the **same Combined Action** as that move.
+- **[Decided]** The Combined Action tag stays with an interrupted action. A non-movement action added to the front runs, then the group resumes. A movement action added to the front clears the rest of the group when it finishes.
 
 ## Not designed yet
 

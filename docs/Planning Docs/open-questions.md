@@ -12,9 +12,9 @@ These are the planned design sessions, roughly in the order to hold them.
 | 2 | **UI tick loop and compatibility** | **Done.** See `time-and-actions.md` (Tick loop) | Frame and step caps, tab-hidden pause, mid-batch pauses, slow devices, progress bar smoothing, low-resource highlight, code layout, Electron later |
 | 3 | **Inventory and auto-use** | **Done.** See `inventory-and-items.md` | Auto-use trigger, cooldown, manual use, priorities, item caps, how items are gained, what the player sees |
 | 4 | **Action data format** | **Done.** See `action-data-format.md` | Location, progress clearing, limits, speed factors, visibility, requirements, consumption, effects, active effects, failure and stall text |
-| 5 | **Locations and movement** | **Done** for the tutorial area. See `locations-and-persistence.md` | Layout, movement, travel versus the queue, air zones, location stock |
-| 6 | **Meta state** | **Next** | What it should hold; where `never` progress lives; knowledge (including locations and connections); its shape in a save |
-| 7 | **Saving** | Queued | One slot first; export/import timing; what happens to a save on death; slot design |
+| 5 | **Locations and movement** | **Done.** See `locations-and-persistence.md` | Layout, connections, the two proof-of-concept locations, how movement actions are defined, what a map needs, **how travel routes survive "leaving a location clears the queue"**, items left on the ground, moving large objects by vehicle |
+| 6 | **Meta state** | **Done.** See `familiarity-and-knowledge.md` | What it should hold; where progress that is never cleared lives; knowledge; its shape in a save |
+| 7 | **Saving** | **Next** | One slot first; export/import timing; what happens to a save on death; slot design |
 | 8 | **Resource needs** | Wanted soon. Behavior and reveal are covered in one discussion | How water, food and air differ from each other: drain, replenishing, warnings, hiding and reveal, and how each ties to rooms or the player |
 | 9 | **Resource bar design** | Queued, after 8 | Colours and highlighting for full, low and empty; showing "has items to replenish" versus "the bar is all you have left" (as in Terraformental); whether a low resource also gets a text label; how the pulse and the item-use cue fit; the time-to-running-out tooltip; how a hidden resource is revealed |
 
@@ -40,13 +40,13 @@ These are the planned design sessions, roughly in the order to hold them.
 | No air at all | The player dies when both room air and personal air are gone |
 | Personal air refill | Automatic, from room air, at a rate to be set; a full bar lasts about a minute at base |
 | Persistent world changes | A general mechanism: absorbing nanites removes them from later loops and changes areas, generally for the better |
-| Absorb Nanites | A normal action with effects; each absorption is a meta-state flag (for example `hasNaniteUpgrade1`) checked when a loop starts |
+| Absorb Nanites | A normal action with effects; each absorption is a descriptively named knowledge key |
 | Suit | Only raises the personal air maximum; it does not give the room air |
 | Recyclers | Damaged or disabled ones can be turned on by actions, each handled individually by narrative situation |
 | Need urgency | Air is the most urgent; food is the least urgent and least accessible |
 | Water and food | Tie to resources in the inventory, not to rooms |
 | Time to running out | A hover readout on any resource, including items used automatically |
-| Knowledge flags | The list lives in meta state |
+| Knowledge | Key: true/false pairs in meta state, including upgrades and reveals |
 | Station layout | Not determined beyond the tutorial area; tutorial area first |
 | Tutorial area | The burning room, the control room and a few small vent areas. All have air at the start; only the control room has a consistent supply before the fire goes out |
 | Wake-up room | The burning room. The vents are joined to it and share its air, for now |
@@ -57,7 +57,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Terminal actions | Many; some give knowledge, a text hint, or a world change |
 | One-time actions | Once ever |
 | Injector | Not an inventory item; narrative only. Check Label first is optional |
-| Second-loop action | A player-chosen action that writes a text log explaining the loop |
+| Second-loop action | Offered from loop 2 until done |
 | Knowledge versus world state | Knowledge carries over; world changes, repairs and items do not |
 | Vent route | Stays after the code is learned |
 | Old actions | Kept until the player hides them |
@@ -83,18 +83,13 @@ These are the planned design sessions, roughly in the order to hold them.
 | Action visibility and requirements | Separate. World state, knowledge, items and completion counts can all be conditions |
 | Missing knowledge | Locks the action |
 | Impractical actions | A speed factor, stacking multiplicatively with familiarity |
-| Progress clearing | Immediate, room, loop or never |
+| Progress clearing | Immediate, room, loop or neverReset |
 | Per-loop limits | Many actions are limited per loop; travel is not |
 | Active effects | Run without player action and keep running after the player leaves |
 | Randomness | None |
 | Familiarity display | Shown for now, behind a setting; default decided later |
 | Combined Actions | Wanted, not in M2. Expand at queue time |
-| Leaving a location | A finished move keeps only its own Combined Action's entries |
-| Hatch and door | Separate ways in; hatch is one way; door closes itself after each passage |
-| Air zones | Separate from locations; fire room and vents share one; all keep updating |
-| Location items | Stock count per item per location; no drop action |
-| Dead ends | Acceptable; an "end this loop" button is wanted |
-| Action outcomes | Effect list; learn, set flag, add item; no unlock effect |
+| Leaving a location | Queue generally cleared |
 | Food need | Stays as a placeholder; drain is 0 for now |
 | Death detection | In `stepGame`; records cause and time |
 | Death causes | One shared data list (id, message, priority); lowest priority number wins ties |
@@ -117,22 +112,22 @@ These are the planned design sessions, roughly in the order to hold them.
 | **Drag-and-drop queue reordering** | Mostly UI cost. Much later. |
 | **Combined Actions** | Designed in outline in `combined-actions.md`. May not be in 1.0. |
 | **Moving large objects** | Load onto or into a vehicle, travel in it, unload elsewhere. |
+| **Future-loop unlocks** | Decide in a content milestones conversation, alongside building out the whole tutorial area, then a plaintext-to-format pass. |
+| **Library / glacial world** | "Going to the library mentally or to glacial-world with resources paused". Discuss after a couple of acts of narrative. |
 
 ## Open items from the opening content
 
 | Item | Notes |
 |---|---|
-| **Hidden resources** | What reveals water and food (current guess: shortly after the tutorial rooms end). Where the revealed flags are stored (proposed: meta state). The reveal time is a placeholder. |
+| **Hidden resources** | What reveals water and food (current guess: shortly after the tutorial rooms end). The reveal time is a placeholder. |
 | **Air bar caution color** | Whether the bar shows a caution color while the drain is atypical. |
 | **Low-resource text label** | Parked for the resource bar design conversation. |
 | **Focus** | May only unlock the next action. The hint list and how hints are chosen. |
 | **Break Down Door** | Extremely long duration or a speed factor as a hint that it is a bad idea, or something else. |
-| **Glitch upgrades** | Whether upgrades are knowledge entries or their own meta-state structure. What the first upgrades are. Whether Glitch can ever speak away from a terminal. |
-| **Persistent world changes** | Exact flag names and how the flags are applied when each loop's world is built. |
+| **Glitch upgrades** | What the first upgrades are. Whether Glitch can ever speak away from a terminal. |
 | **Recycler step** | Whether re-enabling the fire room's recycler is part of the tutorial combined action or separate. |
 | **Air numbers** | Recycler refill rate and personal stockpile refill rate (both placeholders), and per-location air and recycler state. |
 | **Combined Actions** | How the short "code, control room, fire suppression" one relates to the large tutorial one. Whether 1.0 can do without them. How one unlocks. |
-| **Hidden actions** | Where hiding is stored (probably meta state or settings). |
 | **Knowledge-dependent names** | The field format for text that changes with knowledge and flags. |
 
 ## Other open items
@@ -159,7 +154,7 @@ These are the planned design sessions, roughly in the order to hold them.
 
 ## Design docs still to write
 
-- Locations beyond the tutorial area
+- Locations and movement (detailed)
 - Loop and meta-progression model (detailed)
 - Text model: how descriptions change with progress and familiarity
 - Narrative moments and goals (triggers and effects)

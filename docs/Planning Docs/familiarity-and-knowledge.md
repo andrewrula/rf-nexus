@@ -7,7 +7,8 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Decided]** Actions take less time the more they are done.
 - **[Decided]** Familiarity is earned on true completion only.
 - **[Decided]** Similar or identical actions in different locations **share** familiarity. Opening one airlock improves speed with all airlocks.
-  - **[Proposed]** Implementation: each action declares a **familiarity group** (a short key such as `open_airlock`). Familiarity is tracked per group, not per action. Unique actions get a group of their own. One group per action in the first version.
+  - **[Proposed]** Implementation: each action declares a **familiarity group** (a short key such as `open_airlock`). Unique actions get a group of their own. One group per action in the first version.
+  - **[Decided]** Completion counts are stored **per action** in meta state. A group's familiarity is the sum of its actions' counts, so actions can be regrouped without losing history.
 - **[Decided]** Benefits apply **immediately within the current loop**. The second airlock is faster than the first even before the player has died.
 - **[Decided]** Familiarity carries across loops (it lives in meta state).
 - **[Decided]** Familiarity is **continuous and invisible**. The only visible effects are shorter durations and changed descriptive text. There are no named tiers.
@@ -53,18 +54,30 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Decided]** The player does not simply start loops with more things. The hard reset to having nothing, and resetting everything in the loop, is important. (This includes the inventory; see `inventory-and-items.md`.)
 - **[Decided]** Loop conditions change only through specific narrative moments.
 - **[Decided]** Knowledge can change how things are shown. Example: the Check Label action permanently renames the "Injector" to "Healing Nanites", and on the next loop the label is already checked. It is also the first, simple tutorial for how knowledge works. See `first-playable-content.md`.
-- **[Proposed]** Knowledge is stored in meta state as simple named entries (for example `knows_airlock_code`, `knows_repair_pump`).
+- **[Decided]** Knowledge is stored in meta state as **key: true/false** pairs (for example `metaState.knowledge.knows_airlock_code`).
+- **[Proposed]** A small helper returns false for a key that was never set, and a test checks that every key used in the data is spelled correctly.
+- **[Decided]** Anything a once-ever action reveals is stored as knowledge, never as a world flag.
 - **[Proposed]** Knowledge is learned by completing actions ("learn" is one more kind of action effect).
-- **[Decided]** Discoveries such as the vent persist across loops.
-- **[Proposed]** Locations and connections are learned as knowledge. See `locations-and-persistence.md`.
 - **[Proposed]** Knowledge slots into prerequisites. An action can require items and can also require knowledge.
 - **[Proposed]** The station map is a view over knowledge. Each location and connection the player has learned counts as a known fact, so the map needs no new engine concepts.
 - **[Proposed]** Every loop starts from a fixed template. Only narrative moments modify it, so there is no generic starting-bonus system to build.
 - **[Decided]** **Glitch upgrades** are one of the most significant progressions in the game. Glitch grows stronger by absorbing nanites and functionalities at terminals across the station. Each upgrade adds capabilities and unlocks new areas to explore. See `first-playable-content.md`.
 - **[Decided]** Glitch is the one thing that physically persists between loops. Upgrades **persist**, and the absorbed nanites **no longer exist in the world** on later loops. This is a **general mechanism**: removing nanites that cause problems elsewhere makes those areas work differently, generally better, in later loops. It is an exception to the rule that world changes do not carry over.
 - **[Decided]** Absorbing is a **normal action** (working name **Absorb Nanites**) with effects. It should mostly follow the knowledge rules.
-- **[Decided]** Each absorption is stored as a **flag** in meta state (for example `hasNaniteUpgrade1`). The game checks which flags exist at loop start to decide what changes are needed in the world. That is how "follows the knowledge rules" works.
-- **[Open]** Glitch's upgrades are possessions of Glitch, not knowledge, so they sit against the "knowledge, not possessions" rule; Glitch is the exception.
+- **[Decided]** Each absorption is stored as a **knowledge key** with a **descriptive name** (named for what was absorbed). There is no separate list of upgrade flags.
+- **[Decided]** Each upgrade's data lists its world changes. When a loop is built, knowledge is read to decide which version of each area to create.
+- **[Decided]** Glitch's upgrades are stored with knowledge, because knowledge can also change how the world is perceived and built.
 - **[Decided]** Missing knowledge **locks** the action. Actions that are possible but impractical (digging without a shovel) use a speed factor instead.
-- **[Open]** What the meta state should hold overall. Queued as its own design conversation. Candidates now include which resources have been revealed, which actions the player has hidden, and Glitch's upgrades.
+
+## Meta state
+
+- **[Decided]** Meta state holds everything the player has learned or that persists through loops. It records what the player did or learned; everything else is worked out from that.
+- **[Decided]** Contents:
+  - completion counts per action
+  - knowledge (including absorbed upgrades and resource reveals)
+  - `neverReset` progress
+  - hidden actions
+  - `loopNumber`
+- **[Decided]** Meta state belongs to one save file. Each new save has its own, independent meta state. A new loop never erases it.
+- **[Open]** How future-loop unlocks are authored. Deferred to the content milestones conversation.
 - **[Open]** Narrative moments (triggers and effects) need their own design doc.

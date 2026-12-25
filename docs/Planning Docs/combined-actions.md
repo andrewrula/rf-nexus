@@ -68,6 +68,6 @@ grab_data_disk
 ## Known limits and open points
 
 - **[Decided, accepted]** Because expansion happens at queue time, a component that only **becomes known mid-queue** is not picked up. The player re-queues. A hybrid ("pending" slots re-checked when the group's turn comes) is possible later if playtesting shows it matters.
-- **[Decided]** Travel routes: a finished move keeps the entries of its own group and clears the rest. See `queue.md`.
+- **[Decided]** A route of several moves survives location changes: entries from the same Combined Action as the finished move are kept. See `queue.md`.
 - **[Open]** Whether groups can contain other groups.
 - **[Open]** How a group lists its components to the player before the first use.

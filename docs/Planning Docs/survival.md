@@ -18,12 +18,12 @@
 - **[Decided]** The **control room** has a **working recycler** that can outpace the air drain, which is why it has a consistent supply before the fire is out.
 - **[Decided]** There will probably be an action in the control room to **re-enable the air recycler** for the fire room. The fire room then recovers its air supply as the recycler works.
 - **[Decided]** Air exists in **two layers**: the **air in the room**, and a **personal stockpile** that is very small and represents holding your breath. The player uses the room's air **before** the personal stockpile.
-- **[Decided]** **Each room has its own air supply.** Some parts of the station have **no air**, which is a primary challenge to overcome. Most stable locations have their own **air recycler**.
+- **[Decided]** Air belongs to **air zones**, which are separate from locations (the fire room and vents share one). Some parts of the station have **no air**, which is a primary challenge. Most stable locations have their own **air recycler**.
 - **[Decided]** The air in the player's current room is **always the air used, if it exists**. The personal stockpile is a secondary source. If both are empty, the player **dies**.
 - **[Decided]** The personal stockpile **refills from the room's air** at a set rate. The rate is **[PLACEHOLDER]**. At base, a full personal air bar should last about a minute.
 - **[Decided]** The personal stockpile refills **automatically**. If the player is in a room with air and the stockpile is not full, air is "drawn in" naturally over time.
 - **[Decided]** A suit with a built-in air supply only raises the player's **maximum** personal air. It does **not** provide air to the room.
-- **[Decided]** Air is tracked per **air zone**, not per location, and zones keep updating when the player is elsewhere. See `locations-and-persistence.md`.
+- **[Proposed]** Each location carries its own air amount and recycler rate in the run state, so the whole station is reset each loop. This is a new kind of per-location state, which the locations conversation needs to cover.
 - **[Decided]** Whether an area can be given air depends on the area. There will be actions to, for example, **turn on an air recycler** in an area where it was damaged or disabled. Each damaged recycler is handled **individually**, based on the narrative situation.
 - **[Open]** How fast each recycler refills a room.
 
@@ -32,7 +32,7 @@
 - **[Decided]** **All** resources (air, water and food) are hidden at first, until they become more relevant. Air is revealed once it becomes clear that the fire is burning off the oxygen. From then on it stays visible, **including on later loops**.
 - **[Decided]** The reveal is triggered by a certain amount of game time having passed since the loop started. The counter shows the current drain rate. The amount of time is a **[PLACEHOLDER]**.
 - **[Open]** What triggers the reveal of water and food. The current guess is shortly after the tutorial rooms end.
-- **[Proposed]** Which resources have been revealed is remembered across loops, so it belongs in meta state, not run state. Each need would carry a flag saying whether it starts hidden.
+- **[Decided]** Reveals are stored as knowledge keys. The bar stays visible on later loops, but items must still be picked up each loop. Each need carries a flag saying whether it starts hidden.
 
 ## How the needs differ
 
@@ -77,6 +77,7 @@
 - **[Decided]** If several causes occur in the same step, the lowest priority number wins. The priority numbers are **[PLACEHOLDER]** values.
 - **[Decided]** When a need hits zero the loop ends **instantly**. There is no grace period.
 - **[Decided]** One function ends a loop by death (`killPlayer`). It marks the state dead and records the cause id and the time of death. The first death wins.
+- **[Decided]** Ending a loop by hand is treated the same as dying. It can be one more entry in the death list, with its own text.
 - **[Decided]** The death check runs inside `stepGame`.
 - **[Open]** A new death cause for running out of air (for example `suffocation`) is needed, with its own message and priority.
 - **[Proposed]** Death text can vary with familiarity, so the fifth death from thirst reads differently from the first.

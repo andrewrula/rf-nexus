@@ -38,7 +38,7 @@ Working names and a working order. These are the actions a first-time player mee
 - **[Decided]** **Grab Injector** is no longer an action. It is deprecated, because the injector starts in the player's hand.
 - **[Decided]** The injector is **not an inventory item**. It exists only narratively, as a narrative moment, and not in the data.
 - **[Decided]** Check Label and Use Injector are both available from the start. Checking the label first is **optional**.
-- **[Decided]** A **one-time action** appears only on the **second loop**, to introduce the idea of looping. It is an action the player must **choose**, and it writes a text log explaining that they seem to have looped back in time.
+- **[Decided]** A **one-time action** is offered from **loop 2** (`loopNumber` of 2 or more) until done, to introduce the idea of looping. The player must **choose** it, and it writes a text log explaining that they seem to have looped back in time.
 
 ### One-time actions
 
@@ -69,9 +69,8 @@ Working names and a working order. These are the actions a first-time player mee
 - **[Decided]** There is a long route to the control room, and it goes through the **vents** (a simple pathway for now).
 - **[Decided]** The vent route still exists after the player learns the door code. More things to do there can be added later.
 - **[Decided]** The control room is sealed off from the rest of the area.
-- **[Decided]** A "Climb into Vent" action appears after some exploring of the fire room, and stays known in later loops.
 - **[Decided, for now]** The room the player wakes in is the burning room. The vents share its air, and the player goes through a **hatch** to the control room, which marks a change of air supply.
-- **[Decided]** The hatch (end of the vents, one way) and the coded door are separate ways in. The door closes itself after each passage.
+- **[Decided]** The vents end at a one-way hatch into the control room. The coded door is a separate way through. See `locations-and-persistence.md`.
 - **[Decided]** The **door code is found in the terminal in the control room**, and learning it is **persistent**. So the first time, the player reaches the control room through the vents. Eventually the player knows the code and gets in much more quickly.
 
 ## Learning across loops

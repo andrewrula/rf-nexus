@@ -18,10 +18,11 @@ Index and overview for the project. Start here.
 | `time-and-actions.md` | Game time, actions, queue, Wait, pause, danger pause, cancelling, prerequisites, tick loop, order of a step |
 | `survival.md` | Survival needs, drain, warnings, death causes, death priority |
 | `inventory-and-items.md` | Inventory, items, auto-use of items |
-| `locations-and-persistence.md` | Locations, movement, run state vs meta state, what resets |
+| `locations-and-persistence.md` | Locations, movement, run state vs meta state, what resets, codex |
 | `familiarity-and-knowledge.md` | Familiarity (placeholder model, floor classes), knowledge, meta progression |
 | `loops-screens-and-saving.md` | Loop end, death popup, summary screen, screen flow, saving, resume, settings |
 | `queue.md` | Queue rules, failing, stacking, consumption, visibility |
+| `action-data-format.md` | What an action can declare in its data |
 | `combined-actions.md` | Groups of actions queued together |
 | `open-questions.md` | Parking lot, decisions made, and the queue of design conversations |
 
