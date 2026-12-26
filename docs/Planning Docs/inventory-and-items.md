@@ -54,7 +54,7 @@ Covers things the player carries, and how they interact with resources and actio
 
 - **[Decided]** The player can set each item to **High, Mid, Low or None**. None means the item is never used automatically.
 - **[Proposed]** On a tie, the smaller refill is used first.
-- **[Proposed]** Priorities are a player setting, so they carry between loops.
+- **[Decided]** Priorities are part of the main UI, not settings. They are adjusted during play, stored in the save, and generally stay the same across loops within a profile.
 
 ## What the player sees
 
@@ -64,7 +64,7 @@ Covers things the player carries, and how they interact with resources and actio
 ## Links to other systems
 
 - Prerequisites: see `queue.md` and `time-and-actions.md`.
-- Persistence: inventory (and cooldowns) are run state, so a save holds them. See `loops-screens-and-saving.md`.
+- Persistence: inventory (and cooldowns) are run state, so a save holds them. Item priorities are saved in meta state. See `loops-screens-and-saving.md`.
 
 ## Items in the world
 

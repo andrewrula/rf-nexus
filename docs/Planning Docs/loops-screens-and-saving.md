@@ -6,6 +6,8 @@
 - **[Decided]** An **"end this loop"** button also ends a loop. It keeps everything that dying would, with its own flavor text. Each new loop adds 1 to `loopNumber`.
 - **[Decided]** On death the player is told that they died, how they died, some information about that loop, and can **start a new loop** or **exit to the menu**.
 - **[Decided]** For the first version (M1) this is a quick popup along the lines of: "You died because of ... Total Run Time: ... Start New Loop?". The full summary screen stays in M3.
+- **[Decided]** The death popup can be closed, so the player can look around the final state. A button reopens it, possibly where the pause button sits. Start new loop stays reachable.
+- **[Open, low priority]** A journal or statistics page for past loops.
 - **[Decided]** Death is detected in `stepGame`, which records the cause and the time of death.
 - **[Proposed]** The popup draws from a small summary object (death message and run time in milliseconds). The M3 summary screen grows the same object.
 - **[Proposed]** One loop summary screen serves both outcomes (death and completion), with a different headline and message for each.
@@ -26,23 +28,69 @@
 
 ## Saving and resume
 
-- **[Decided]** Build a **resume function**: a player who closes the game mid-loop can resume that loop.
-- **[Decided]** Saves are stored in the browser's **localStorage**, through the one storage module.
-- **[Decided]** The player can **export and import** a save manually (for backups and for moving between platforms later).
-- **[Decided]** The design supports **multiple save slots**, but the first version has one slot.
-- **[Proposed]** Name the storage keys per slot from the start, so adding slots later needs no migration.
-- **[Decided]** Each save file holds both run state and meta state. Settings are per client and sit outside it.
-- **[Proposed]** Meta state changes live during a loop (familiarity, persistent progress), so saving happens regularly: after each completed action, when the game pauses, and when the tab is hidden. Never on every tick.
-- **[Proposed]** All state is plain data so it saves and reloads directly.
-- **[Proposed]** Every save has a **version number** so old saves can be recognized and upgraded after game updates.
-- **[Proposed]** Saving goes through one storage module (browser storage now, files on Steam later; cloud saves possible there).
-- **[Proposed]** A "last saved at" timestamp is included in the save data. It costs one field and keeps the offline-bonus option open.
-- **[Proposed]** Safety: keep the previous save as a backup when writing a new one, and check a save is readable before loading it, so a corrupted save falls back to the backup.
-- **[Decided]** "New game" creates a new save file with its own blank meta state. It is not the same as a new loop.
-- **[Proposed]** With one slot, "New game" replaces the old save after a confirmation. Settings has a separate "Delete save" that also asks first.
-- **[Proposed]** Resuming starts **paused**, with the "Paused" indicator, and the player presses spacebar to continue.
-- **[Open]** What happens to a save when the player dies (cleared, kept until the new loop starts, or kept as the final state until they choose).
-- **[Open]** Whether export/import ships in the first version of saving or shortly after. Queued as the saving conversation.
+### Terms
+
+- **[Decided]** A **profile** is one playthrough (the save "slot" you work in). **New game** starts a new profile with fresh meta state. It is not the same as a new loop.
+- **[Decided]** A **save** is a snapshot inside a profile: run state and meta state together. Loading an older save rewinds both.
+- **[Decided]** Each profile has **one autosave** and up to **20 manual saves**.
+
+### Profiles
+
+- **[Decided]** Unlimited profiles. Each can be named, copied and deleted.
+- **[Decided]** The profile list shows name, number of loops, play time, last played and location, and possibly the number of Glitch upgrades.
+- **[Proposed]** Play time is game time across all loops.
+- **[Open, parked]** Browser storage is about 5 MiB, so very many profiles could fill it. More than 10 is treated as an extreme case for now.
+
+### When the game saves
+
+- **[Decided]** The autosave is written on **location change**, on a **significant flagged event**, on **death**, and on a **new loop**. No other automatic triggers.
+- **[Decided]** Closing or hiding the tab does **not** save. It is treated like a force quit.
+- **[Decided]** The player can make **manual saves**. Each press adds a new entry. At 20, the player picks one to overwrite.
+- **[Open]** Which events count as significant flagged events.
+- **[Decided]** Save scumming is not designed against.
+
+### Loading
+
+- **[Decided]** Continue loads the **newest** save, autosave or manual.
+- **[Decided]** Later enhancement: show which save was loaded ("Autosave" or "Manual save").
+- **[Decided]** A loaded game starts **paused**, and any running Wait is cancelled.
+- **[Decided]** The game asks before anything that overwrites or discards progress.
+- **[Decided]** A dead run is kept until the player starts a new loop.
+
+### Safety and feedback
+
+- **[Decided]** One backup: the previous autosave. More backups only if versioning proves unstable.
+- **[Decided]** Show a saved indicator, the time since the last save, and a notice when saving fails.
+- **[Decided]** A second open tab is warned or blocked. Low priority.
+
+### Export and import
+
+- **[Decided]** Ships together with saving. Copyable text first; a downloadable file later.
+- **[Decided]** Export covers one save. Importing creates a new profile, so it never overwrites anything.
+
+### Updates and versions
+
+| Update | Current loop | Meta progress |
+|---|---|---|
+| Major | Ends | Converted and kept |
+| Minor | Converted and kept | Converted and kept |
+| Hotfix | Unchanged | Unchanged |
+
+- **[Decided]** The table above. Breaking changes get a written conversion.
+- **[Decided]** A save from a newer game version cannot be loaded by an older one.
+- **[Proposed]** "Newer" compares major and minor numbers only, since hotfixes change nothing in saves.
+
+### Technical
+
+- **[Decided]** Saves live in localStorage, behind one storage module (files and cloud saves possible on Steam later).
+- **[Decided]** Every save stores a timestamp, so offline time can be tracked later.
+- **[Proposed]** Every save also stores the game version and a save format number.
+- **[Proposed]** All state is plain data, and a save is checked before it is loaded.
+
+### Later
+
+- **[Decided]** Possible archive saves before major story changes. Expected to be rarely used.
+- **[Decided]** An in-game "report a bug" screen with a description and optional save and client information. How it is sent is **[Open]**.
 
 ## Settings
 
@@ -52,10 +100,9 @@
   - **[Decided]** leave-location discard warning: on by default, with a "don't ask again" checkbox
   - **[Decided]** familiarity information in tooltips: a setting, shown for now, default decided later
   - **[Decided]** failure pause: none, all, or important only (default)
-  - **[Decided]** item priority for auto-use: High, Mid, Low or None (see `inventory-and-items.md`)
   - debug speed multiplier (dev only, not a player setting)
 
 ## Offline bonus
 
-- **[Open, parked by you]** Possibly make the whole game run faster to compensate for offline time. To decide later.
-- **[Proposed]** To keep the option open cheaply: build the engine with one global speed multiplier (already needed for debug speed) and store a "last saved at" timestamp.
+- **[Open, not a priority]** Idea: bank offline time and spend it as a game speed multiplier until it runs out. To be tested later.
+- **[Decided]** Design so it can be added cleanly: saves carry a timestamp. Because autosaves are infrequent, measuring time away will likely need its own "last seen" timestamp.

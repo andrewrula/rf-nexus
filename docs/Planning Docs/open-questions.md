@@ -14,8 +14,8 @@ These are the planned design sessions, roughly in the order to hold them.
 | 4 | **Action data format** | **Done.** See `action-data-format.md` | Location, progress clearing, limits, speed factors, visibility, requirements, consumption, effects, active effects, failure and stall text |
 | 5 | **Locations and movement** | **Done.** See `locations-and-persistence.md` | Layout, connections, the two proof-of-concept locations, how movement actions are defined, what a map needs, **how travel routes survive "leaving a location clears the queue"**, items left on the ground, moving large objects by vehicle |
 | 6 | **Meta state** | **Done.** See `familiarity-and-knowledge.md` | What it should hold; where progress that is never cleared lives; knowledge; its shape in a save |
-| 7 | **Saving** | **Next** | One slot first; export/import timing; what happens to a save on death; slot design |
-| 8 | **Resource needs** | Wanted soon. Behavior and reveal are covered in one discussion | How water, food and air differ from each other: drain, replenishing, warnings, hiding and reveal, and how each ties to rooms or the player |
+| 7 | **Saving** | **Done.** See `loops-screens-and-saving.md` | Profiles, autosave and manual saves, death, export/import, versioning |
+| 8 | **Resource needs** | **Next** | How water, food and air differ from each other: drain, replenishing, warnings, hiding and reveal, and how each ties to rooms or the player |
 | 9 | **Resource bar design** | Queued, after 8 | Colours and highlighting for full, low and empty; showing "has items to replenish" versus "the bar is all you have left" (as in Terraformental); whether a low resource also gets a text label; how the pulse and the item-use cue fit; the time-to-running-out tooltip; how a hidden resource is revealed |
 
 ## Decisions made recently
@@ -100,13 +100,23 @@ These are the planned design sessions, roughly in the order to hold them.
 | Tab auto-pause | When the tab is hidden, not when the window loses focus. Stays paused on return |
 | Tick loop | 100 ms cap per redraw (try 250 if stuttery), at most 50 steps, leftover discarded on pause or death, slow devices run slower |
 | Minimum duration | No action goes below one engine step (100 ms) |
-| Saving | localStorage, plus manual import/export, one slot first and more later |
+| Saving | localStorage, unlimited profiles, export/import from the start |
+| Autosave | Location change, flagged events, death, new loop. Not on tab close |
+| Manual saves | Up to 20 per profile; the player picks which to overwrite |
+| Loading | Newest save; starts paused; Wait cancelled |
+| Save versions | Major ends the loop, minor converts it, hotfix changes nothing; meta progress is always kept |
+| Death window | Can be closed and reopened |
 
 ## Deferred or parked by you
 
 | Item | Notes |
 |---|---|
-| **Offline bonus** | Whole game runs faster to compensate for offline time? Decide later. Cheap prep: one global speed multiplier plus a "last saved at" field in saves. |
+| **Offline bonus** | Bank offline time and spend it as a speed multiplier. Not a priority. Saves carry a timestamp. |
+| **Significant flagged events** | Which events trigger an autosave. |
+| **Bug reporting** | How a report is sent. Discuss once there is something to report on. |
+| **Story archive saves** | Possible backups before major story changes. |
+| **Journal or stats page** | Low priority. |
+| **Storage space** | Revisit only if more than about 10 profiles becomes realistic. |
 | **Fast-forward for very long actions** | Possible second exception to the one-speed rule. Wait is currently the only exception. |
 | **Off switch for low-resource auto-pause** | Planned setting, to build eventually. |
 | **Drag-and-drop queue reordering** | Mostly UI cost. Much later. |
@@ -168,6 +178,5 @@ These are the planned design sessions, roughly in the order to hold them.
 - Station map view
 - Keybinding customization
 - Temperature and power needs
-- Multiple save slots
 - Drag-and-drop queue reordering
 - Combined Action time discount

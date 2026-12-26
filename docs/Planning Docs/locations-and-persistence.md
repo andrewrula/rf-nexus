@@ -54,13 +54,12 @@
 ## State is split into three kinds
 
 - **[Decided]** **Run state** resets every loop: current location, resources, **inventory**, item cooldowns, queue, progress that is not `neverReset`, world flags, active effects, the pause and warning flags, the death record, loop counters. See `state.md` for the fields that exist in code today.
-- **[Decided]** **Meta state** survives loops: completion counts, knowledge, `neverReset` progress, hidden actions, `loopNumber`. See `familiarity-and-knowledge.md`.
+- **[Decided]** **Meta state** survives loops: completion counts, knowledge, `neverReset` progress, hidden actions, `loopNumber`, item priorities. See `familiarity-and-knowledge.md`.
 - **[Decided]** **Settings** are a third kind, kept per client, outside the save file. Settings so far:
   - low-resource auto-pause (on by default)
   - leave-location discard warning (on by default)
   - show familiarity information in tooltips (shown for now; default decided later)
   - failure pause: none, all, or important only (default)
-  - item priorities: High, Mid, Low or None
 - **[Proposed]** Meta state changes live during a loop (for example, familiarity updates the moment an action completes), and it is saved regularly, not only at loop end.
 
 ## Changing the starting conditions

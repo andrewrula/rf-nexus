@@ -78,6 +78,7 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
   - `neverReset` progress
   - hidden actions
   - `loopNumber`
+  - item priorities (High, Mid, Low or None), set during play
 - **[Decided]** Meta state belongs to one save file. Each new save has its own, independent meta state. A new loop never erases it.
 - **[Open]** How future-loop unlocks are authored. Deferred to the content milestones conversation.
 - **[Open]** Narrative moments (triggers and effects) need their own design doc.
