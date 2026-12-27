@@ -28,3 +28,12 @@ test("Water never goes below 0", () => {
     }
     assert.equal(testState.resources.water, 0)
 })  
+
+test("food does not drain", () => {
+    var testState = createRunState(defs.needs);
+        for (var i=0; i < 100; i++){
+        drainResources(testState, defs) 
+    }
+    assert.equal(testState.resources.food, defs.needs.food.max)
+    assert.ok(closeTo(testState.resources.water, 90))
+})
