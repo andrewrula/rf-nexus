@@ -12,7 +12,7 @@ export const needs = {
         id: "food",
         name: "Food",
         max: 200,
-        drainPerSecond: 0,
+        drainPerSecond: 0, //Drain set to 0 for now, will set later.
         warningThreshold: 25,
         deathCause: "hunger",
         warningText: "You are hungry and close to death. The game has been paused."

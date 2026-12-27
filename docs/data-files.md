@@ -33,7 +33,7 @@ All content in the data folder is packaged into defs.js for use by functions.
     }
 
 ## Wait.js
-    An object with one key - ramp. Ramp is an array that contains the speed multiplier as a wait action persists, in the form [{elapsedMs: 0, scale: 1}]    
+    An object with one key - ramp. Ramp is an array that contains the speed multiplier as a wait action persists, in the form [{afterSeconds: 0, scale: 1}]    
 
 ## Deaths.js
 
