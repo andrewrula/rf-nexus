@@ -11,7 +11,6 @@ export function dangerPause(state, reason, message){
         addLog(state,message)
     }
     cancelWait(state)
-
 }
 
 export function togglePause(state){
@@ -28,3 +27,9 @@ export function togglePause(state){
         return
 }
 
+export function pauseGame(state){
+    if (state.status != "running"||state.paused != false){
+        return
+    }
+    else state.paused = true
+}

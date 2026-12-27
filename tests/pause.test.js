@@ -2,8 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { defs } from "../src/data/defs.js";
 import { createRunState } from "../src/engine/state.js";
-import { dangerPause, togglePause } from "../src/engine/pause.js";
-import { create } from "node:domain";
+import { dangerPause, togglePause, pauseGame } from "../src/engine/pause.js";
 
 test("dangerPause pauses and records the reason", () => {
     var testState = createRunState(defs.needs)
@@ -70,4 +69,36 @@ test("an ignored dangerPause does not log", ()=> {
     dangerPause(testState, "thirst", "bad DangerPause message")
     assert.equal(testState.log.length, 1)
     assert.equal(testState.log[0].text, "good DangerPause message")
+})
+
+test("pauseGame pauses without a reason", ()=>{
+    var testState = createRunState(defs.needs)
+    pauseGame(testState)
+    assert.equal(testState.paused, true)
+    assert.equal(testState.pauseReason, null)
+})
+
+test("pauseGame never unpauses", () => {
+    var testState = createRunState(defs.needs)
+    pauseGame(testState)
+    pauseGame(testState)
+    assert.equal(testState.paused, true)
+    assert.equal(testState.pauseReason, null)    
+
+})
+
+test("pauseGame keeps an existing pauseReason", () => {
+    var testState = createRunState(defs.needs)
+    dangerPause(testState,"warning:water","dangerPause message")
+    pauseGame(testState)
+    assert.equal(testState.paused, true)
+    assert.equal(testState.pauseReason, "warning:water")    
+
+})
+
+test("pauseGame keeps an existing pauseReason", () => {
+    var testState = createRunState(defs.needs)
+    testState.status = "dead"
+    pauseGame(testState)
+    assert.equal(testState.paused, false)
 })
