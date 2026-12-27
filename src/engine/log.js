@@ -5,7 +5,7 @@ export function addLog(state, text){
         timeMs: state.clock.timeMs,
         text: text,
     })
-    while(state.log.length > 200) {
+    while(state.log.length > MAX_LOG_ENTRIES) {
         state.log.shift()
     }
 }
