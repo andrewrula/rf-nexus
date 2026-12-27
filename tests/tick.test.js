@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {defs} from "../src/data/defs.js"
 import { MAX_FRAME_MS, MAX_STEPS_PER_FRAME, DEBUG_SPEED } from "../src/engine/constants.js";
-import { calculateSteps } from "../src/ui/tick.js";
+import { calculateSteps, runSteps } from "../src/ui/tick.js";
+import { createRunState } from "../src/engine/state.js";
+
 
 function closeTo(a,b){
     if (Math.abs(a-b) < 0.000000001){
@@ -47,3 +49,35 @@ test("negative elapsed time counts as nothing", () => {
     assert.equal(calculateSteps(-50, 20, 1).steps, 0)
     assert.ok(closeTo(calculateSteps(-50, 20, 1).leftoverMs, 20))
 }) 
+
+test("runSteps runs every step when nothing interrupts", ()=> {
+    var testState = createRunState(defs.needs)
+    var output = runSteps(testState,defs,5)
+    assert.equal(output, 5)
+    assert.equal(testState.clock.timeMs, 500)
+})
+
+test("runSteps stops when the game pauses mid-batch", ()=> {
+    var testState = createRunState(defs.needs)
+    testState.resources.water = 25.15
+    var output = runSteps(testState,defs,5)
+    assert.equal(output, 2)
+    assert.equal(testState.clock.timeMs, 200)
+})
+
+test("runSteps does nothing when already paused", ()=> {
+    var testState = createRunState(defs.needs)
+    testState.paused = true
+    var output = runSteps(testState,defs,5)
+    assert.equal(output, 0)
+    assert.equal(testState.clock.timeMs, 0)
+})
+
+test("runSteps does nothing when already paused", ()=> {
+    var testState = createRunState(defs.needs)
+    testState.resources.water = 0.15
+    testState.warned.water = true
+    var output = runSteps(testState,defs,5)
+    assert.equal(output, 2)
+    assert.equal(testState.status, "dead")
+})

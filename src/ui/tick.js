@@ -1,4 +1,5 @@
 import {MAX_FRAME_MS, DEBUG_SPEED, MAX_STEPS_PER_FRAME, STEP_MS} from "../engine/constants.js"
+import { stepGame } from "../engine/game.js"
 
 export function calculateSteps(elapsedMs, leftoverMs, timeScale){
     if (elapsedMs <= 0){
@@ -20,4 +21,16 @@ export function calculateSteps(elapsedMs, leftoverMs, timeScale){
     }
     var output = {steps: wholeSteps, leftoverMs: remainderMs}
     return output
+}
+
+export function runSteps(state,defs,stepCount){
+    var count = 0
+    for (var i=0; i < stepCount; i++){
+        if (state.paused != false || state.status != "running"){
+            break;
+        }
+        stepGame(state,defs)
+        count += 1
+    }
+    return count;
 }
