@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {defs} from "../src/data/defs.js"
 import { MAX_FRAME_MS, MAX_STEPS_PER_FRAME, DEBUG_SPEED } from "../src/engine/constants.js";
-import { calculateSteps, runSteps, createTiming, resetTiming } from "../src/ui/tick.js";
+import { calculateSteps, runSteps, createTiming, resetTiming, runFrame } from "../src/ui/tick.js";
 import { createRunState } from "../src/engine/state.js";
 
 
@@ -94,3 +94,46 @@ test("resetTiming clears a used record", ()=>{
     resetTiming(testRecord)
     assert.deepEqual(testRecord, {lastTimestampMs: null, leftoverMs:0})
 })
+
+test("the first redraw only records the time", () => {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    var output = runFrame(testState,defs,testTiming,1000)
+    assert.equal(output,0)
+    assert.equal(testState.clock.timeMs, 0)
+    assert.equal(testTiming.lastTimestampMs, 1000)
+})
+
+test("a normal redraw runs one step", () => {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    var output = runFrame(testState,defs,testTiming,1000)
+    var output2 = runFrame(testState, defs, testTiming, 1100)
+    assert.equal(output2, 1)
+    assert.equal(testState.clock.timeMs, 100)
+})
+
+test("small redraws add up", () => {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    console.log(testState)
+    console.log(testTiming)
+    runFrame(testState,defs,testTiming,1000)
+    runFrame(testState,defs,testTiming,1016)
+    runFrame(testState,defs,testTiming,1032)
+    runFrame(testState,defs,testTiming,1048)
+    runFrame(testState,defs,testTiming,1064)
+    runFrame(testState,defs,testTiming,1080)
+    runFrame(testState,defs,testTiming,1096)
+    assert.equal(testState.clock.timeMs, 0)
+    runFrame(testState,defs,testTiming,1112)
+    assert.equal(testState.clock.timeMs, 100)
+})
+
+test("a long freeze runs only one step", () => {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    runFrame(testState,defs,testTiming,1000)
+    var output = runFrame(testState,defs,testTiming,61000)    
+    assert.equal(output, 1)
+})  
