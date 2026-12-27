@@ -23,7 +23,7 @@ test("the wait ramp starts at normal speed and only speeds up", () => {
     var prevAfterSeconds = testRamp[0].afterSeconds
     var prevScale = testRamp[0].scale
     //Skip index 0 because we already checked that
-    for (var i=1; i> testRamp.length; i++){
+    for (var i=1; i >= testRamp.length; i++){
         assert.ok(testRamp[i].afterSeconds > prevAfterSeconds)
         assert.ok(testRamp[i].scale > prevScale)
         prevAfterSeconds = testRamp[i].afterSeconds
