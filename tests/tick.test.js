@@ -4,6 +4,7 @@ import {defs} from "../src/data/defs.js"
 import { MAX_FRAME_MS, MAX_STEPS_PER_FRAME, DEBUG_SPEED } from "../src/engine/constants.js";
 import { calculateSteps, runSteps, createTiming, resetTiming, runFrame } from "../src/ui/tick.js";
 import { createRunState } from "../src/engine/state.js";
+import { startWait } from "../src/engine/wait.js";
 
 
 function closeTo(a,b){
@@ -116,8 +117,6 @@ test("a normal redraw runs one step", () => {
 test("small redraws add up", () => {
     var testState = createRunState(defs.needs)
     var testTiming = createTiming()
-    console.log(testState)
-    console.log(testTiming)
     runFrame(testState,defs,testTiming,1000)
     runFrame(testState,defs,testTiming,1016)
     runFrame(testState,defs,testTiming,1032)
@@ -137,3 +136,53 @@ test("a long freeze runs only one step", () => {
     var output = runFrame(testState,defs,testTiming,61000)    
     assert.equal(output, 1)
 })  
+
+test("Wait speed runs more steps per redraw", ()=> {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    startWait(testState)
+    testState.wait.elapsedMs = 5000;
+    runFrame(testState,defs,testTiming, 1000)
+    var output = runFrame(testState,defs,testTiming, 1100)
+    assert.equal(output, 2)
+    assert.equal(testState.clock.timeMs,200)
+})// create a state, start waiting, and set state.wait.elapsedMs to 5000 (that is 2x). Call runFrame at 1000, then at 1100. Assert that it returned 2 on the second call and the clock reads 200.
+
+test("a paused game never counts time", ()=> {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    testState.paused = true
+    var output = runFrame(testState,defs,testTiming, 1000)
+    var output2 = runFrame(testState,defs,testTiming, 9000)
+    assert.equal(output, 0)
+    assert.equal(output2, 0)
+    assert.equal(testState.clock.timeMs,0)
+    assert.deepEqual(testTiming, {lastTimestampMs: null, leftoverMs: 0})
+}) //create a state and a record, set paused to true, and call runFrame at 1000 and at 9000. Assert that both returned 0, the clock reads 0, and the record is back to its empty state.
+
+test("unpausing starts timing fresh", ()=> {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    testState.paused = true
+    var output = runFrame(testState,defs,testTiming, 1000)
+    var output2 = runFrame(testState,defs,testTiming, 9000)
+    testState.paused = false
+    var output3 = runFrame(testState,defs,testTiming, 20000)
+    assert.equal(output3, 0)
+    assert.equal(testState.clock.timeMs,0)
+    var output4 = runFrame(testState,defs,testTiming, 20100)
+    assert.equal(output4, 1)
+    assert.equal(testState.clock.timeMs,100)        
+})//continue from test 2. Set paused to false. Call runFrame at 20000. Assert that it returned 0 and the clock still reads 0. Then call it at 20100 and assert that it returned 1 and time has moved 100ms.
+
+test("a pause partway through a batch throws the leftover away", ()=> {
+    var testState = createRunState(defs.needs)
+    var testTiming = createTiming()
+    testState.resources.water = 25.15
+    testState.wait = {elapsedMs: 30000}
+    runFrame(testState,defs,testTiming, 1000)
+    var output = runFrame(testState,defs,testTiming, 1100)
+    assert.equal(output,2)
+    assert.equal(testState.paused,true)
+    assert.deepEqual(testTiming, {lastTimestampMs: null, leftoverMs: 0})
+}) //create a state, set water to 25.15, start waiting at 10x (set state.wait.elapsedMs to 30000). Call runFrame at 1000, then at 1100. Assert that it returned 2, paused is true, and the timing record is empty.

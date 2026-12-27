@@ -52,16 +52,12 @@ export function runFrame(state,defs,timing,nowMs){
     }
     if (timing.lastTimestampMs == null){
         timing.lastTimestampMs = nowMs
-
         return 0
     }
-    console.log(timing.lastTimestampMs + " is lastTimestampMs")
     var elapsedTimeMs = nowMs - timing.lastTimestampMs
-   console.log(elapsedTimeMs +  " is elapsedtimeMs")    
     var timeScale = getTimeScale(state,defs)
     var stepsToRun = calculateSteps(elapsedTimeMs, timing.leftoverMs, timeScale)
-    console.log(stepsToRun)
-    runSteps(state,defs,stepsToRun.steps)
+    var count = runSteps(state,defs,stepsToRun.steps)
     if(state.paused == true || state.status != "running"){
         resetTiming(timing)
     }
@@ -70,5 +66,5 @@ export function runFrame(state,defs,timing,nowMs){
         timing.lastTimestampMs = nowMs
         console.log(timing.leftoverMs + " is the leftover")
     }
-    return stepsToRun.steps
+    return count
 }
