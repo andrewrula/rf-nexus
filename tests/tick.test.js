@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {defs} from "../src/data/defs.js"
 import { MAX_FRAME_MS, MAX_STEPS_PER_FRAME, DEBUG_SPEED } from "../src/engine/constants.js";
-import { calculateSteps, runSteps } from "../src/ui/tick.js";
+import { calculateSteps, runSteps, createTiming, resetTiming } from "../src/ui/tick.js";
 import { createRunState } from "../src/engine/state.js";
 
 
@@ -80,4 +80,17 @@ test("runSteps does nothing when already paused", ()=> {
     var output = runSteps(testState,defs,5)
     assert.equal(output, 2)
     assert.equal(testState.status, "dead")
+})
+
+test("a new timing record is empty", ()=>{
+    var testRecord = createTiming()
+    assert.deepEqual(testRecord, {lastTimestampMs: null, leftoverMs:0})
+})
+
+test("resetTiming clears a used record", ()=>{
+    var testRecord = createTiming()
+    testRecord.lastTimestampMs = 5000
+    testRecord.leftoverMs= 40
+    resetTiming(testRecord)
+    assert.deepEqual(testRecord, {lastTimestampMs: null, leftoverMs:0})
 })

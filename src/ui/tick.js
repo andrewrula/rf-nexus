@@ -34,3 +34,12 @@ export function runSteps(state,defs,stepCount){
     }
     return count;
 }
+
+export function createTiming(){
+    return {lastTimestampMs: null, leftoverMs: 0}
+}
+
+export function resetTiming(timing){
+    timing.lastTimestampMs = null
+    timing.leftoverMs = 0
+}
