@@ -64,7 +64,7 @@ export function runFrame(state,defs,timing,nowMs){
     if(state.paused == false && state.status == "running"){
         timing.leftoverMs = stepsToRun.leftoverMs
         timing.lastTimestampMs = nowMs
-        console.log(timing.leftoverMs + " is the leftover")
+//        console.log(timing.leftoverMs + " is the leftover")
     }
     return count
 }
