@@ -1,6 +1,6 @@
 import {togglePause } from "../engine/pause.js"
 import {startAction, cancelAction} from "../engine/actions.js"
-import { cancelWait } from "../engine/wait.js"
+import { cancelWait, startWait } from "../engine/wait.js"
 
 export function runCommand(state,command){
     if(command == "togglePause"){
@@ -29,3 +29,17 @@ export function handleActionClick(state, defs, id){
         startAction(state,defs,id)
     }
 }   
+
+export function handleWaitClick(state){
+    if (state.status != "running"){
+        return
+    }
+    if(state.wait != null){
+        cancelWait(state)
+        return
+    }
+    if(state.current != null){
+        return
+    }
+    startWait(state)
+}

@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import {defs} from "../src/data/defs.js"
 import { createRunState } from "../src/engine/state.js";
 import {stepGame} from "../src/engine/game.js"
-import { handleActionClick, runCommand } from "../src/ui/commands.js";
+import { handleActionClick, runCommand, handleWaitClick } from "../src/ui/commands.js";
 import { startWait } from "../src/engine/wait.js";
+import { startAction } from "../src/engine/actions.js";
 
 test("togglePause command pauses and unpauses", () => {
     var testState = createRunState(defs.needs)
@@ -47,4 +48,27 @@ test("clicking in a dead game does nothing", () => {
      testState.status = "dead"
      handleActionClick(testState,defs,"drink_water")
      assert.equal(testState.current,null)          
+})
+
+test("clicking Wait starts and cancels waiting", () =>{
+    var testState = createRunState(defs.needs)
+    handleWaitClick(testState)
+    assert.deepEqual(testState.wait, {elapsedMs: 0})
+    handleWaitClick(testState)
+    assert.equal(testState.wait,null)
+})
+
+test("clicking Wait does nothing while an action runs", () => {
+    var testState = createRunState(defs.needs)
+    startAction(testState,defs,"drink_water")
+    handleWaitClick(testState)
+    assert.equal(testState.wait, null)
+    assert.notEqual(testState.current, null)        
+})
+
+test("clicking Wait in a dead game does nothing", () => {
+    var testState = createRunState(defs.needs)
+    testState.status = "dead"
+    handleWaitClick(testState)
+    assert.equal(testState.wait, null)    
 })
