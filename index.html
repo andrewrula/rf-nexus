@@ -1,5 +1,47 @@
 <!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ringfall</title>
+    <link rel="stylesheet" href="./src/ui/style.css">
+</head>
+
 <body>
-<p id=textlog>Hello World, Initializing RF-Nexus</p></body>
-<script type="module" src="src\main.js"></script>
+    <script type="module" src="src/main.js"></script>
+    <div id="resources"> 
+        <div class="bar-track water-track">
+            <div class="bar-fill water-fill">
+                Water
+            </div>
+        </div>
+        <div>.</div>
+        <div class="bar-track food-track">
+            <div class="bar-fill food-fill">
+                Food
+            </div>
+        </div>
+        <div>.</div>
+        <div class="bar-track air-track">
+            <div class="bar-fill air-fill">
+                Air
+            </div>
+        </div>
+    </div>
+    <div id="actions">Action Div            </div>
+    <div id="progress">Progress Div
+        <div class="bar-track current-action-track">
+            <div class="bar-fill current-action-fill">
+                <p>Text</p>
+            </div>
+        </div>
+    </div>
+    <div id="paused-label" class="hidden">   </div>
+    <div id="log">
+        <p id=textlog>Greetings. Running keyway.regen. Initializing RF-Nexus</p>
+    </div>
+    <div id="death-popup" class="hidden">    </div>
+
+</body>
 

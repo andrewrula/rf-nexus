@@ -1,0 +1,83 @@
+body {
+    font-family:Arial, Helvetica, sans-serif;
+    background-color: #1e1e2e;
+    color: #eeeeee
+}
+
+.hidden {
+    visibility: hidden;    
+}
+
+.bar-track{
+    width:350px;
+    height:16px;
+    background-color: #444444
+}
+
+.water-track{
+}
+
+.food-track{
+}
+
+.air-track{
+}
+
+.current-action-track{
+}
+
+.bar-fill {
+    height: 100%;
+    width: 50%;
+    background-color: #4caf50
+}
+
+.water-fill{
+    background-color: #2196f3;
+    width: 80%
+}
+
+.food-fill {
+}
+
+.air-fill {
+    background-color: skyblue;
+    width: 95%
+}
+
+.current-action-fill{
+    width: 10%
+}
+
+
+#resources {
+    background-color: teal;
+    height: 120px;
+}
+
+#actions {
+    background-color: rosybrown;
+    height: 200px;
+}
+
+#progress {
+    background-color: blueviolet;
+    height: 50px;
+}
+
+#paused-label {
+    background-color: red;
+    height: 100px;
+}
+
+#log {
+    background-color: sienna;
+    height: 200px;
+    overflow-y: auto;
+}
+
+#death-popup {
+    background-color: red;
+    height: 100px;
+}
+
