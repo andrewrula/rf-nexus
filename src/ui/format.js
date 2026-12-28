@@ -25,9 +25,6 @@ export function getBarPercent(value, max){
 }
 
 export function isResourceLow(state,defs,needId){
-    console.log("Arguments:")
-    console.log(state)
-    console.log(needId)
     if(defs.needs[needId] == undefined){
         throw new Error("Unknown needId")
     }    
