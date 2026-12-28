@@ -3,6 +3,7 @@ import { defs } from "./data/defs.js";
 import { startLoop } from "./ui/loop.js";
 import { startKeyboard } from "./ui/keyboard.js";
 import { runCommand } from "./ui/commands.js";
+import {createResourceBars, renderResources} from "./ui/render.js"
 
 var state = createRunState(defs.needs)
 function giveState(){return state}
@@ -15,7 +16,10 @@ function onFrame(state){
             lastLogged = state.clock.timeMs
         }
     }
+    renderResources(state,defs)
 }
+
+createResourceBars(defs)
 startLoop(giveState, defs, onFrame)
 startKeyboard(defs.keys,(element) => {
     runCommand(giveState(),element)
