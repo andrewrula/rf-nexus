@@ -2,8 +2,8 @@ import { createRunState } from "./engine/state.js";
 import { defs } from "./data/defs.js";
 import { startLoop } from "./ui/loop.js";
 import { startKeyboard } from "./ui/keyboard.js";
-import { runCommand } from "./ui/commands.js";
-import {createResourceBars, renderResources, createActionButtons, renderActions} from "./ui/render.js"
+import { handleWaitClick, runCommand } from "./ui/commands.js";
+import {createResourceBars, renderResources, createActionButtons, renderActions, createWaitButton, renderWait} from "./ui/render.js"
 import { handleActionClick } from "./ui/commands.js";
 
 var state = createRunState(defs.needs)
@@ -19,14 +19,15 @@ function onFrame(state){
     }
     renderResources(state,defs)
     renderActions(state,defs)
+    renderWait(state,defs)
 }
 
-function onClick(actionId){
-    handleActionClick(giveState(),defs,actionId)
-}
+function onActionClick(actionId){handleActionClick(giveState(),defs,actionId)}
+function onWaitClick() {handleWaitClick(giveState())}
 
 createResourceBars(defs)
-createActionButtons(defs,onClick)
+createActionButtons(defs,onActionClick)
+createWaitButton(onWaitClick)
 startLoop(giveState, defs, onFrame)
 startKeyboard(defs.keys,(element) => {
     runCommand(giveState(),element)

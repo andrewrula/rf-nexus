@@ -1,3 +1,4 @@
+import { getTimeScale } from "../engine/wait.js"
 import {getBarPercent} from "./format.js"
 
 var barElements = {}
@@ -75,12 +76,35 @@ export function renderActions(state,defs){
         }
         if(actionId != currentActionId){
             buttonId.classList.remove("running")
+        }}
+    var progressName = document.querySelector('.current-action-name');
+    progressName.textContent = defs.actions[currentActionId].name
+    var percent = getBarPercent(state.current.progress, 1)
+    var progressFill = document.querySelector('.current-action-fill');
+    progressFill.style.width = percent + "%";
+    }
+
+export function createWaitButton(onClick){
+    var waitButton = document.createElement("button")
+    waitButton.textContent = "Wait"
+    waitButton.id = "wait-button"
+    var actionsContainer = document.getElementById("actions")
+    actionsContainer.append(waitButton)
+    waitButton.addEventListener('click',()=> {
+        onClick()
+    }
+)}
+
+export function renderWait(state,defs){
+    var waitButton = document.getElementById("wait-button")
+    if (state.wait == null){
+        if(waitButton != null){
+            waitButton.classList.remove('running')
+            waitButton.textContent = "Wait"
         }
-        var progressName = document.querySelector('.current-action-name');
-        progressName.textContent = defs.actions[actionId].name
-        var percent = getBarPercent(state.current.progress, 1)
-        var progressFill = document.querySelector('.current-action-fill');
-        console.log(progressFill)
-        progressFill.style.width = percent + "%";
+    }
+    if (state.wait != null){
+        waitButton.textContent = "Stop Waiting: x" + getTimeScale(state,defs)
+        waitButton.className = "running"
     }
 }
