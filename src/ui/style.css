@@ -29,6 +29,7 @@ body {
 .bar-fill {
     height: 100%;
     width: 50%;
+    transition: width 0.1s;
     background-color: #4caf50
 }
 
