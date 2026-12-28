@@ -1,6 +1,8 @@
 import { createRunState } from "./engine/state.js";
 import { defs } from "./data/defs.js";
 import { startLoop } from "./ui/loop.js";
+import { startKeyboard } from "./ui/keyboard.js";
+import { runCommand } from "./ui/commands.js";
 
 var state = createRunState(defs.needs)
 function giveState(){return state}
@@ -14,6 +16,10 @@ function onFrame(state){
         }
     }
 }
-
-
 startLoop(giveState, defs, onFrame)
+startKeyboard(defs.keys,(element) => {
+    runCommand(giveState(),element)
+    var currentState = giveState()
+    console.log(currentState)
+    console.log("Executed command for " + element)
+})
