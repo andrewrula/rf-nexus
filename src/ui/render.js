@@ -1,6 +1,7 @@
 import {getBarPercent} from "./format.js"
 
 var barElements = {}
+var buttonElements = {}
 
 export function createResourceBars(defs){
     for(const need of Object.entries(defs.needs)) {
@@ -38,29 +39,48 @@ export function renderResources(state,defs){
     }
 }
 
+export function createActionButtons(defs,onClick){
+    for(const action of Object.entries(defs.actions)) {
+        console.log("Creating from action:")
+        console.log(action[1])
+        const parentDiv = document.getElementById("actions")
+        const actionId = action[1].id
+        const actionButton = document.createElement("button")
+        actionButton.textContent = action[1].name + " (" + action[1].durationSeconds + "s)" 
+        parentDiv.append(actionButton)
+        buttonElements[actionId] = actionButton
+        actionButton.addEventListener('click', () => {
+            console.log(actionId + " was clicked")
+            onClick(actionId)
+        })
+}
+}
 
-
-
-/*
-
-<div id="resources"> 
-    <div class="water-container">    
-        <div class="bar-track water-track">
-            <div class="bar-fill water-fill">
-                Water
-            </div>
-        </div>
-    </div>
-        <div class="bar-track food-track">
-            <div class="bar-fill food-fill">
-                Food
-            </div>
-        </div>
-        <div class="bar-track air-track">
-            <div class="bar-fill air-fill">
-                Air
-            </div>
-        </div>
-</div>
-
-    */
+export function renderActions(state,defs){
+    if(state.current == null){
+        var activeButton = document.querySelector('.running')
+        if(activeButton != null){
+        activeButton.classList.remove('running')
+        var fillToClear = document.querySelector('.current-action-fill');
+        fillToClear.style.width = 0  
+        var progressName = document.querySelector('.current-action-name');
+        progressName.textContent = ""        
+        }
+        return
+    }
+    const currentActionId = state.current.actionId
+    for (const [actionId,buttonId] of Object.entries(buttonElements)){
+        if(actionId == currentActionId){
+            buttonId.className = "running"
+        }
+        if(actionId != currentActionId){
+            buttonId.classList.remove("running")
+        }
+        var progressName = document.querySelector('.current-action-name');
+        progressName.textContent = defs.actions[actionId].name
+        var percent = getBarPercent(state.current.progress, 1)
+        var progressFill = document.querySelector('.current-action-fill');
+        console.log(progressFill)
+        progressFill.style.width = percent + "%";
+    }
+}

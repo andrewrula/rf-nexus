@@ -81,3 +81,8 @@ body {
     height: 100px;
 }
 
+.running {
+    background-color: #0077b6;
+    border-color: #90e0ef;
+    box-shadow: 0 0 15px rgba(144, 224, 239, 0.8);    
+}
