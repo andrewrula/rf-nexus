@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {defs} from "../src/data/defs.js"
+import {createRunState} from "../src/engine/state.js"
 import { formatRunTime, getBarPercent } from "../src/ui/format.js";
+import { isResourceLow } from "../src/ui/format.js";
 
 function closeTo(a,b){
     if (Math.abs(a-b) < 0.000000001){
@@ -35,3 +38,20 @@ test("getBarPercent rejects a bad maximum", () =>{
     })
 })
 
+test("a full resource is not low", () => {
+    var testState = createRunState(defs.needs)
+    assert.equal(isResourceLow(testState,defs,"water"), false)
+})
+
+test("a resource at the threshold is low", () => {
+    var testState = createRunState(defs.needs)
+    testState.resources.water = 25
+    assert.equal(isResourceLow(testState,defs,"water"), true)
+    testState.resources.water = 25.5
+    assert.equal(isResourceLow(testState,defs,"water"), false)
+})
+
+test("an unknown need throws", ()=>{
+    var testState = createRunState(defs.needs)
+    assert.throws(() => {isResourceLow(testState,defs,"self-actualization")})
+})
