@@ -3,7 +3,7 @@ import { defs } from "./data/defs.js";
 import { startLoop } from "./ui/loop.js";
 import { startKeyboard } from "./ui/keyboard.js";
 import { handleWaitClick, runCommand } from "./ui/commands.js";
-import {createResourceBars, renderResources, createActionButtons, renderActions, createWaitButton, renderWait} from "./ui/render.js"
+import {renderPause, renderLog, createResourceBars, renderResources, createActionButtons, renderActions, createWaitButton, renderWait} from "./ui/render.js"
 import { handleActionClick } from "./ui/commands.js";
 
 var state = createRunState(defs.needs)
@@ -17,9 +17,11 @@ function onFrame(state){
             lastLogged = state.clock.timeMs
         }
     }
-    renderResources(state,defs)
-    renderActions(state,defs)
-    renderWait(state,defs)
+    renderResources(state,defs);
+    renderActions(state,defs);
+    renderWait(state,defs);
+    renderLog(state);
+    renderPause(state)
 }
 
 function onActionClick(actionId){handleActionClick(giveState(),defs,actionId)}

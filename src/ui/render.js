@@ -1,8 +1,11 @@
 import { getTimeScale } from "../engine/wait.js"
 import {getBarPercent} from "./format.js"
+import { formatRunTime } from "./format.js"
 
 var barElements = {}
 var buttonElements = {}
+var logFingerprint = {lastLogLength: -1, lastLogtimeMs: 0, lastLogText: "", lastLogCount: 0}
+
 
 export function createResourceBars(defs){
     for(const need of Object.entries(defs.needs)) {
@@ -107,4 +110,37 @@ export function renderWait(state,defs){
         waitButton.textContent = "Stop Waiting: x" + getTimeScale(state,defs)
         waitButton.className = "running"
     }
+}
+
+export function renderLog(state){
+    var runningLog = document.createElement("div")
+    var logDiv = document.getElementById("log")
+    var runningLogTime = 0
+    var runningLogText = ""
+    for(const log of Object.entries(state.log)) {        
+        const timestamp = formatRunTime(log[1].timeMs)
+        var output = timestamp + ": " + log[1].text
+        var logEntry = document.createElement("span")
+        var lineBreak = document.createElement("br")
+        logEntry.textContent = output
+        runningLog.append(logEntry)
+        runningLog.append(lineBreak)
+        runningLogTime = log[1].timeMs
+        runningLogText = log[1].text
+
+    }
+    logDiv.replaceChildren(runningLog)
+    logFingerprint.lastLogLength = state.log.length
+    logFingerprint.lastLogTime = runningLogTime
+    logFingerprint.lastLogText = runningLogText
+}
+
+export function renderPause(state){
+    var pauseContainer = document.getElementById("paused-label")
+    if (state.paused == true){
+        pauseContainer.classList.remove('hidden')
+    }
+    if (state.paused == false){
+        pauseContainer.classList.add("hidden")
+    } 
 }
