@@ -9,3 +9,17 @@ export function formatRunTime(ms){
     var output = formattedMinutes + ":" + formattedSeconds
     return output
 }
+
+export function getBarPercent(value, max){
+    if(max <= 0){
+        throw new Error("Resource maximum is below 0")
+    }
+    var percent = (value / max) * 100
+    if (percent > 100){
+        percent = 100
+    }
+    if (percent < 0) {
+        percent = 0
+    }
+    return percent
+}
