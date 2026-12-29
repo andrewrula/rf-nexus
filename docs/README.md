@@ -16,9 +16,9 @@ Index and overview for the project. Start here.
 | `roadmap.md` | Milestones, epics, ticket sizing, ticket files and scripts |
 | `first-playable-content.md` | Opening scene, opening actions, soft Act 1 tutorial, Glitch (new) |
 | `time-and-actions.md` | Game time, actions, queue, Wait, pause, danger pause, cancelling, prerequisites, tick loop, order of a step |
-| `survival.md` | Survival needs, drain, warnings, death causes, death priority |
+| `survival.md` | Survival needs, air zones, drain, reveals, warnings, death causes, later resources |
 | `inventory-and-items.md` | Inventory, items, auto-use of items |
-| `locations-and-persistence.md` | Locations, movement, run state vs meta state, what resets, codex |
+| `locations-and-persistence.md` | Locations, movement, run state vs meta state, what resets |
 | `familiarity-and-knowledge.md` | Familiarity (placeholder model, floor classes), knowledge, meta progression |
 | `loops-screens-and-saving.md` | Loop end, death popup, summary screen, screen flow, saving, resume, settings |
 | `queue.md` | Queue rules, failing, stacking, consumption, visibility |
