@@ -96,7 +96,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Loop end in M1 | A quick popup with the cause and total run time, plus "Start new loop" |
 | Wait | Only in an otherwise empty queue; ends by cancel, warning, narrative event or an added action |
 | `dangerPause` | One shared function for warnings, narrative events and failed actions |
-| Low resources in the UI | Slow pulse by default; steady, thicker-bordered highlight for reduced motion |
+| Low resources in the UI | Slow pulse. Accessibility versions are deferred |
 | Tab auto-pause | When the tab is hidden, not when the window loses focus. Stays paused on return |
 | Tick loop | 100 ms cap per redraw (try 250 if stuttery), at most 50 steps, leftover discarded on pause or death, slow devices run slower |
 | Minimum duration | No action goes below one engine step (100 ms) |
@@ -119,6 +119,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | **Storage space** | Revisit only if more than about 10 profiles becomes realistic. |
 | **Fast-forward for very long actions** | Possible second exception to the one-speed rule. Wait is currently the only exception. |
 | **Off switch for low-resource auto-pause** | Planned setting, to build eventually. |
+| **Low-resource highlight accessibility** | Steady highlight for reduced motion, and not relying on colour alone. Revisit when the UI is closer to a testable product. |
 | **Drag-and-drop queue reordering** | Mostly UI cost. Much later. |
 | **Combined Actions** | Designed in outline in `combined-actions.md`. May not be in 1.0. |
 | **Moving large objects** | Load onto or into a vehicle, travel in it, unload elsewhere. |

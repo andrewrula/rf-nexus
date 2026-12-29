@@ -59,7 +59,7 @@ Full detail is in `queue.md`. In short:
 - **[Decided]** The low-resource auto-pause is on by default. Eventually a setting will allow turning it off. Wait also triggers it.
 - **[Decided]** The failure pause is a separate setting: none, all, or important only (default).
 - **[Decided]** Once there is a UI, a low resource should stand out (for example flashing once it is low).
-- **[Proposed]** Flashing respects accessibility: honor the player's reduced-motion preference and offer a non-flashing highlight.
+- **[Decided]** Accessibility for the highlight (a non-moving version for reduced motion, and not relying on colour alone) is deferred until the UI is closer to a testable product.
 
 ## Order of one game step
 
@@ -100,7 +100,7 @@ Decided in the tick loop design conversation. Code reference: `docs/tick-loop.md
 - **[Decided]** A single debug speed multiplier (`DEBUG_SPEED`, default 1) is applied together with the Wait speed. It is for development only.
 - **[Decided]** Code layout: the calculations (`calculateSteps`, `runSteps`, `runFrame`) live in `src/ui/tick.js`, which never mentions the browser so `npm test` can check it. The thin browser part lives in `src/ui/loop.js`. As much as possible stays testable.
 - **[Decided]** Progress bars: with 100 ms steps, bars on short actions would move in visible jumps. A one-line CSS glide is ticketed at the end of the M1 UI work. Smoothing is purely visual and never decides when an action completes. Actions shortened to a single step cannot be smoothed and will need another cue (parked).
-- **[Decided]** Low-resource highlight: a slow pulse by default (about once per second), and a steady highlight with a thicker border when the player's system asks for reduced motion. **[Open]** Whether a text label (such as LOW) is added is parked for the resource bar design conversation.
+- **[Decided]** Low-resource highlight: a slow pulse (about once per second). The steady reduced-motion version and a cue that does not rely on colour are deferred until the UI is closer to a testable product, since its layout will change a lot. **[Open]** Whether a text label (such as LOW) is added is parked for the resource bar design conversation.
 - **[Decided]** Electron and Steam: nothing special now. Revisit at M6 (the loop uses only standard browser features).
 - **[Decided]** Loading a save starts the game paused and cancels any Wait. Closing the tab does not save (see `loops-screens-and-saving.md`).
 - **[Decided]** This replaces the earlier idea of a wall-clock timestamp clock. Since time passes only through actions, background tabs and offline progress do not affect the engine, and it stays deterministic for testing.
