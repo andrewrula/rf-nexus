@@ -4,7 +4,7 @@ import { formatRunTime } from "./format.js"
 
 var barElements = {}
 var buttonElements = {}
-var logFingerprint = {lastLogLength: -1, lastLogtimeMs: 0, lastLogText: "", lastLogCount: 0}
+var logFingerprint = {lastLogLength: 0, lastLogTime: 0, lastLogText: "", lastLogCount: 0}
 
 
 export function createResourceBars(defs){
@@ -113,10 +113,15 @@ export function renderWait(state,defs){
 }
 
 export function renderLog(state){
+    var lastLogPosition = state.log.length-1
+    var lastLog = state.log[lastLogPosition]
+    if(logFingerprint.lastLogLength == lastLogPosition && logFingerprint.lastLogTime == (lastLog?.timeMs ?? 0) && logFingerprint.lastLogText == (lastLog?.text ?? "")){
+        return;
+    }
+    console.log(logFingerprint)
+    console.log("Rendering new log")
     var runningLog = document.createElement("div")
     var logDiv = document.getElementById("log")
-    var runningLogTime = 0
-    var runningLogText = ""
     for(const log of Object.entries(state.log)) {        
         const timestamp = formatRunTime(log[1].timeMs)
         var output = timestamp + ": " + log[1].text
@@ -125,15 +130,14 @@ export function renderLog(state){
         logEntry.textContent = output
         runningLog.append(logEntry)
         runningLog.append(lineBreak)
-        runningLogTime = log[1].timeMs
-        runningLogText = log[1].text
-
     }
-    logDiv.replaceChildren(runningLog)
-    logFingerprint.lastLogLength = state.log.length
-    logFingerprint.lastLogTime = runningLogTime
-    logFingerprint.lastLogText = runningLogText
-}
+    const isAtBottom = logDiv.scrollHeight - logDiv.scrollTop - logDiv.clientHeight <= 5
+    logDiv.replaceChildren(runningLog) 
+    logFingerprint.lastLogLength = lastLogPosition
+    logFingerprint.lastLogTime = (lastLog?.timeMs ?? 0)
+    logFingerprint.lastLogText = (lastLog?.text ?? "")
+    if (isAtBottom) {logDiv.scrollTop = logDiv.scrollHeight;
+}}
 
 export function renderPause(state){
     var pauseContainer = document.getElementById("paused-label")
