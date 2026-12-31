@@ -6,6 +6,7 @@ import { createRunState } from "../src/engine/state.js";
 import { MAX_LOG_ENTRIES } from "../src/engine/constants.js";
 import { startAction } from "../src/engine/actions.js";
 import {stepGame} from "../src/engine/game.js"
+import { startWait } from "../src/engine/wait.js";
 
 test("addLog records the game time and the text", () => {
     var testState = createRunState(defs.needs)
@@ -36,8 +37,11 @@ test("finishing Drink water adds its log line", () => {
 
 test("the warning adds the need's warning text once", ()=> {
     var testState = createRunState(defs.needs)
-    while (testState.paused == false){
+    var count = 0
+    startWait(testState)
+    while (testState.paused == false && count < 2000){
         stepGame(testState, defs)
+        count++
     }
     var logs = testState.log
     var matchedLogs = logs.filter(log => log.text.includes(defs.needs.water.warningText))

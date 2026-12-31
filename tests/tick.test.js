@@ -53,6 +53,7 @@ test("negative elapsed time counts as nothing", () => {
 
 test("runSteps runs every step when nothing interrupts", ()=> {
     var testState = createRunState(defs.needs)
+    startWait(testState)   
     var output = runSteps(testState,defs,5)
     assert.equal(output, 5)
     assert.equal(testState.clock.timeMs, 500)
@@ -61,6 +62,7 @@ test("runSteps runs every step when nothing interrupts", ()=> {
 test("runSteps stops when the game pauses mid-batch", ()=> {
     var testState = createRunState(defs.needs)
     testState.resources.water = 25.15
+    startWait(testState)
     var output = runSteps(testState,defs,5)
     assert.equal(output, 2)
     assert.equal(testState.clock.timeMs, 200)
@@ -69,15 +71,17 @@ test("runSteps stops when the game pauses mid-batch", ()=> {
 test("runSteps does nothing when already paused", ()=> {
     var testState = createRunState(defs.needs)
     testState.paused = true
+    startWait(testState)
     var output = runSteps(testState,defs,5)
     assert.equal(output, 0)
     assert.equal(testState.clock.timeMs, 0)
 })
 
-test("runSteps does nothing when already paused", ()=> {
+test("runSteps does nothing when already dead", ()=> {
     var testState = createRunState(defs.needs)
     testState.resources.water = 0.15
     testState.warned.water = true
+    startWait(testState)
     var output = runSteps(testState,defs,5)
     assert.equal(output, 2)
     assert.equal(testState.status, "dead")
@@ -108,6 +112,7 @@ test("the first redraw only records the time", () => {
 test("a normal redraw runs one step", () => {
     var testState = createRunState(defs.needs)
     var testTiming = createTiming()
+    startWait(testState)
     var output = runFrame(testState,defs,testTiming,1000)
     var output2 = runFrame(testState, defs, testTiming, 1100)
     assert.equal(output2, 1)
@@ -117,6 +122,7 @@ test("a normal redraw runs one step", () => {
 test("small redraws add up", () => {
     var testState = createRunState(defs.needs)
     var testTiming = createTiming()
+    startWait(testState)    
     runFrame(testState,defs,testTiming,1000)
     runFrame(testState,defs,testTiming,1016)
     runFrame(testState,defs,testTiming,1032)
@@ -133,6 +139,7 @@ test("a long freeze runs only one step", () => {
     var testState = createRunState(defs.needs)
     var testTiming = createTiming()
     runFrame(testState,defs,testTiming,1000)
+    startWait(testState)
     var output = runFrame(testState,defs,testTiming,61000)    
     assert.equal(output, 1)
 })  
@@ -164,6 +171,7 @@ test("unpausing starts timing fresh", ()=> {
     var testState = createRunState(defs.needs)
     var testTiming = createTiming()
     testState.paused = true
+    startWait(testState)
     var output = runFrame(testState,defs,testTiming, 1000)
     var output2 = runFrame(testState,defs,testTiming, 9000)
     testState.paused = false

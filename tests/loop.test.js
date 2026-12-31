@@ -4,10 +4,12 @@ import {defs} from "../src/data/defs.js"
 import { createRunState } from "../src/engine/state.js";
 import { startNewLoop } from "../src/engine/loop.js";
 import {stepGame} from "../src/engine/game.js";
+import { startWait } from "../src/engine/wait.js";
 
 test("a new loop starts fresh", () => {
     var testState = createRunState(defs.needs)
     testState.resources.water = .05
+    startWait(testState)
     stepGame(testState, defs)
     var newLoop = startNewLoop(defs)
     assert.equal(newLoop.status, "running")
@@ -20,6 +22,7 @@ test("a new loop starts fresh", () => {
 test("the old state is left alone", () => {
     var testState = createRunState(defs.needs)
     testState.resources.water = .05
+    startWait(testState)
     stepGame(testState, defs)
     var newLoop = startNewLoop(defs) 
     assert.equal(testState.status, "dead")    

@@ -6,6 +6,7 @@ import { killPlayer } from "../src/engine/death.js";
 import { checkDeath } from "../src/engine/death.js";
 import { stepGame } from "../src/engine/game.js";
 import { deaths } from "../src/data/deaths.js";
+import { startWait } from "../src/engine/wait.js";
 
 const isNonEmptyString = (val) => typeof val === 'string' && val.trim().length > 0;
 
@@ -69,6 +70,7 @@ test("the first death wins", () => {
 test("a need hitting 0 kills the player", () => {
     var testState = createRunState(defs.needs)
     testState.resources.water = .05
+    startWait(testState)
     stepGame(testState,defs)
     assert.equal(testState.status, "dead")
     assert.equal(testState.death.causeId, "thirst")
@@ -85,6 +87,7 @@ test("lowest priority number wins a tie if multiple deaths happen", () => {
 
 test("a healthy game is not killed", () => {
     var testState = createRunState(defs.needs)    
+    startWait(testState)
     stepGame(testState,defs)
     assert.equal(testState.status, "running")
     assert.equal(testState.death, null)    
@@ -93,6 +96,7 @@ test("a healthy game is not killed", () => {
 test("a dead game stays frozen", () => {
     var testState = createRunState(defs.needs)
     testState.resources.water = .05
+    startWait(testState)    
     stepGame(testState,defs)
     stepGame(testState,defs)
     stepGame(testState,defs)
