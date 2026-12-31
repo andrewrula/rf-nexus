@@ -5,6 +5,7 @@ import { createRunState } from "../src/engine/state.js";
 import { killPlayer } from "../src/engine/death.js";
 import { checkDeath } from "../src/engine/death.js";
 import { stepGame } from "../src/engine/game.js";
+import { deaths } from "../src/data/deaths.js";
 
 const isNonEmptyString = (val) => typeof val === 'string' && val.trim().length > 0;
 
@@ -22,18 +23,17 @@ test("every death cause is well formed", () => {
 test("death priorities are all different", () => {
     var deathPriorities = [];    
     var deathPrioritiesSet = new Set();
-    for (const i of Object.entries(defs.deaths)){
-        deathPriorities.push(i)
+    for (const i of Object.values(defs.deaths)){
+        deathPriorities.push(i.priority)
     };
-    for (const i of Object.entries(defs.deaths)){
-        deathPrioritiesSet.add(i)
+    for (const i of Object.values(defs.deaths)){
+        deathPrioritiesSet.add(i.priority)
     };
     var deathPrioritiesSetArray = Array.from(deathPrioritiesSet)
     assert.deepEqual(deathPriorities, deathPrioritiesSetArray);
 })
 
 test("defs includes deaths", ()=> {
-    var deaths = defs.deaths
     assert.deepEqual(deaths, defs.deaths)
 })
 
