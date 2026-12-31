@@ -65,7 +65,7 @@ What an action can declare in its data file. Status tags are explained in `READM
 - **[Decided]** Avoid multiple outputs from one action. Drop items and pick each up separately.
 - **[Proposed]** If an action does yield more than fits, keep what fits. It fails to start only when nothing fits.
 - **[Decided]** Most world changes (air restored, drain rate changed) are handled through state flags.
-- **[Proposed]** Effect types: restore, move, learn, add item, set world flag, unlock, rename, start active effect.
+- **[Proposed]** Effect types: restore, move, learn, add item, set world flag, unlock, rename, start active effect, set zone air.
 
 ## Active effects
 

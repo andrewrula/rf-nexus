@@ -52,8 +52,6 @@ export function renderResources(state,defs){
 
 export function createActionButtons(defs,onClick){
     for(const action of Object.entries(defs.actions)) {
-        console.log("Creating from action:")
-        console.log(action[1])
         const parentDiv = document.getElementById("actions")
         const actionId = action[1].id
         const actionButton = document.createElement("button")
@@ -61,7 +59,6 @@ export function createActionButtons(defs,onClick){
         parentDiv.append(actionButton)
         buttonElements[actionId] = actionButton
         actionButton.addEventListener('click', () => {
-            console.log(actionId + " was clicked")
             onClick(actionId)
         })
 }
@@ -158,13 +155,12 @@ export function renderPause(state){
 
 export function renderDeathPopup(state,defs,onStartNewLoop){
     if (state.status == "running"){
-        console.log("Not dead")
         var deathPopup = document.getElementById("death-popup")
         deathPopup.classList.add("hidden")
+        deathPopup.textContent = ""
         return
     }
     if (state.status == "dead"){
-        console.log("Oh noes, we're dead! Better do death popup things.")
         var deathPopup = document.getElementById("death-popup")
         if(deathPopup.classList.contains("hidden")){
             deathSummary = getDeathSummary(state,defs)

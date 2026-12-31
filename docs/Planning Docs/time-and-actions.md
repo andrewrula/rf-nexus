@@ -4,7 +4,7 @@ The queue itself (adding, cancelling, stacking, failing, consumption) is covered
 
 ## Core rules
 
-1. **[Decided]** Game time passes only while an action is running. Wait counts as an action. There is no time pressure otherwise.
+1. **[Decided]** Game time passes only while an action is running. Wait counts as an action. There is no time pressure otherwise. **While idle, nothing advances and nothing drains.**
 2. **[Decided]** There is one in-game speed. A debug-only multiplier exists for development.
 3. **[Decided]** Actions get faster through familiarity and through speed factors such as tools, which stack multiplicatively.
 4. **[Decided]** Wait is the single exception to the one-speed rule (see Wait below).
@@ -56,19 +56,19 @@ Full detail is in `queue.md`. In short:
 - **[Decided]** There is a shared **`dangerPause`** function, called whenever something significant happens that the player needs a moment to react to: the low-resource warning now, narrative events later, and failed or stalled actions when the setting allows.
 - **[Proposed]** `dangerPause` pauses the game, records a short reason in `pauseReason` (for example `warning:water` or `failed:repair`), ends any running Wait, and writes an optional message to the log. If the game is already paused, the first reason is kept.
 - **[Proposed]** A player pause (spacebar) is not a danger pause and leaves the reason empty. Unpausing clears any reason.
-- **[Decided]** The low-resource auto-pause is on by default. Eventually a setting will allow turning it off. Wait also triggers it.
+- **[Decided]** The low-resource auto-pause is on by default. Eventually one setting will turn it off for all resources. Story dangers cannot be bypassed. Wait also triggers it.
 - **[Decided]** The failure pause is a separate setting: none, all, or important only (default).
 - **[Decided]** Once there is a UI, a low resource should stand out (for example flashing once it is low).
 - **[Decided]** Accessibility for the highlight (a non-moving version for reduced motion, and not relying on colour alone) is deferred until the UI is closer to a testable product.
 
 ## Order of one game step
 
-- **[Proposed]** `stepGame` does the following, in order, and does nothing at all if the game is dead or paused:
+- **[Proposed]** `stepGame` does the following, in order, and does nothing at all if the game is dead, paused, or idle (nothing running, nothing queued and no Wait):
   1. Move the clock forward one step.
   2. If nothing is running, start the next queue entry. Entries that cannot start are dropped and logged at no cost, and this repeats until one starts or the queue is empty.
   3. Advance the running action: pay any consumption marks crossed (stop the action if the items are missing), advance progress, and on completion apply effects and consume completion items.
   4. Advance the Wait timer, if waiting, then any active effects.
-  5. Drain resources.
+  5. Reveal any needs that are due, then update room air and drain revealed needs (see `survival.md`).
   6. Use inventory items where the full refill fits and the item is not cooling down (see `inventory-and-items.md`).
   7. Check warnings (may call `dangerPause`).
   8. Check death (may call `killPlayer`).

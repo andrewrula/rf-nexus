@@ -15,8 +15,10 @@ These are the planned design sessions, roughly in the order to hold them.
 | 5 | **Locations and movement** | **Done.** See `locations-and-persistence.md` | Layout, connections, the two proof-of-concept locations, how movement actions are defined, what a map needs, **how travel routes survive "leaving a location clears the queue"**, items left on the ground, moving large objects by vehicle |
 | 6 | **Meta state** | **Done.** See `familiarity-and-knowledge.md` | What it should hold; where progress that is never cleared lives; knowledge; its shape in a save |
 | 7 | **Saving** | **Done.** See `loops-screens-and-saving.md` | Profiles, autosave and manual saves, death, export/import, versioning |
-| 8 | **Resource needs** | **Next** | How water, food and air differ from each other: drain, replenishing, warnings, hiding and reveal, and how each ties to rooms or the player |
-| 9 | **Resource bar design** | Queued, after 8 | Colours and highlighting for full, low and empty; showing "has items to replenish" versus "the bar is all you have left" (as in Terraformental); whether a low resource also gets a text label; how the pulse and the item-use cue fit; the time-to-running-out tooltip; how a hidden resource is revealed |
+| 8 | **Resource needs** | **Done.** See `survival.md` | Air, water and food; drain, replenishing, warnings, hiding and reveal |
+| 9 | **Resource bar design** | **Next.** Partly answered in `survival.md` | Exact colors and highlighting, text labels, tooltip layout, how a reveal looks, how the pulse and item-use cue fit |
+| 10 | **Large Objects and Systems** | Queued | Standard air and water recyclers, damage, upgrades, power use, waiting-item caps, vehicles |
+| 11 | **Power** | Queued, later | Generation, systems, moving power, batteries, vehicles |
 
 ## Decisions made recently
 
@@ -26,7 +28,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Impalement | Probably not, to avoid a dark tone |
 | Glitch | A nanite swarm inside the player; very weak at first, so only available at a terminal |
 | Herensoge | A ship and metaphysical being in this world. Its role will be worked out much later |
-| Hidden resources | All resources (air, water, food) are hidden at first. Air is revealed a set time after loop start and stays visible on later loops |
+| Hidden resources | Hidden needs do not drain. Revealed each loop: air shortly after start, water in the control room, food on the walk out of the tutorial |
 | Fire and air | The fire makes the air drain much faster; putting it out restores the basic rate |
 | Venting | Removes the oxygen from the fire room, which puts out the fire. The control room is sealed. An air recycler refills the room gradually |
 | Door code | Found in the control room terminal; persistent |
@@ -46,7 +48,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Need urgency | Air is the most urgent; food is the least urgent and least accessible |
 | Water and food | Tie to resources in the inventory, not to rooms |
 | Time to running out | A hover readout on any resource, including items used automatically |
-| Knowledge | Key: true/false pairs in meta state, including upgrades and reveals |
+| Knowledge | Key: true/false pairs in meta state, including upgrades |
 | Station layout | Not determined beyond the tutorial area; tutorial area first |
 | Tutorial area | The burning room, the control room and a few small vent areas. All have air at the start; only the control room has a consistent supply before the fire goes out |
 | Wake-up room | The burning room. The vents are joined to it and share its air, for now |
@@ -107,6 +109,14 @@ These are the planned design sessions, roughly in the order to hold them.
 | Save versions | Major ends the loop, minor converts it, hotfix changes nothing; meta progress is always kept |
 | Death window | Can be closed and reopened |
 
+| Idle time | No time passes and nothing drains while idle |
+| Warning levels | One per need. One auto-pause switch for all resources; story dangers not bypassable |
+| Room air | A quantity with generation and drain; linked rooms share zones |
+| Refill size rule | No item refills more than maximum minus threshold |
+| Maximums | Can grow through in-loop upgrades |
+| Recycler step | A control room terminal action |
+| Later resources | Power (core system), temperature, mental resources |
+
 ## Deferred or parked by you
 
 | Item | Notes |
@@ -130,13 +140,11 @@ These are the planned design sessions, roughly in the order to hold them.
 
 | Item | Notes |
 |---|---|
-| **Hidden resources** | What reveals water and food (current guess: shortly after the tutorial rooms end). The reveal time is a placeholder. |
 | **Air bar caution color** | Whether the bar shows a caution color while the drain is atypical. |
 | **Low-resource text label** | Parked for the resource bar design conversation. |
 | **Focus** | May only unlock the next action. The hint list and how hints are chosen. |
-| **Break Down Door** | Extremely long duration or a speed factor as a hint that it is a bad idea, or something else. |
+| **Break Down Door** | Duration. The player is warned off by the door check first. |
 | **Glitch upgrades** | What the first upgrades are. Whether Glitch can ever speak away from a terminal. |
-| **Recycler step** | Whether re-enabling the fire room's recycler is part of the tutorial combined action or separate. |
 | **Air numbers** | Recycler refill rate and personal stockpile refill rate (both placeholders), and per-location air and recycler state. |
 | **Combined Actions** | How the short "code, control room, fire suppression" one relates to the large tutorial one. Whether 1.0 can do without them. How one unlocks. |
 | **Knowledge-dependent names** | The field format for text that changes with knowledge and flags. |
@@ -146,7 +154,6 @@ These are the planned design sessions, roughly in the order to hold them.
 | Item | Notes |
 |---|---|
 | **Hint for impossible queued items** | Optional later UI feature that never blocks queueing. |
-| **Time while idle** | The docs say time passes only while an action runs, but the code and M1 tickets advance time and drain while idle. |
 
 ## Not yet confirmed
 
@@ -158,7 +165,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Order of one game step | Clock, start next queued action, advance action, Wait timer, active effects, drain, replenish, warnings, death |
 | Familiarity curve, floors and classes | Decay 0.85 per completion; floor classes 0.05 / 0.30 / 0.60 (all placeholders) |
 | Consumption marks | Equal payments, pay before progress, nothing refunded |
-| Does health exist? | Parked for later along with temperature and power |
+| Does health exist? | Later; needs only keep you alive for now |
 | Danger pause details | Records a reason, ends Wait, logs an optional message, first reason wins |
 | Save safety | Backup of the previous save, readable check on load, delete with confirmation |
 | Tech details | Plain JavaScript with ES modules, GitHub Pages for playtests |

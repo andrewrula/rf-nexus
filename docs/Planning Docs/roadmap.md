@@ -18,7 +18,7 @@ Each ticket has a short description, a "done when" line, and a test where the ou
 ## Milestones (draft)
 
 ### Design phase (before M1 completes)
-Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversations 1 (queue), 2 (tick loop), 3 (inventory and auto-use) and 4 (action data format) are done. Conversations 5 (locations and movement), 6 (meta state) and 7 (saving) are done. Resource needs is next. Still-to-write docs: text model, narrative moments and goals, early content milestones.
+Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversations 1 (queue), 2 (tick loop), 3 (inventory and auto-use) and 4 (action data format) are done. Conversations 5 (locations and movement), 6 (meta state) and 7 (saving) are done. Conversation 8 (resource needs) is done. Resource bar design is next. Still-to-write docs: text model, narrative moments and goals, early content milestones.
 
 ### M0: Project setup
 Complete. Repo, structure, tests, board, issue template, CI workflow.
@@ -34,18 +34,18 @@ One action, one resource, one progress bar, one log line, one way to die, end to
 | Resource drain | Built | `m1-b.json`, `m1-c.json` |
 | Wait | Built | `m1-b.json` |
 | Text log | Built | `m1-b.json` |
-| Death causes | Partly built (data, `killPlayer`); `checkDeath` next | `m1-c.json` (`checkDeath` revised in `m1-d-updates.json`) |
-| Loop end on death | Ticketed (3 tickets) | `m1-c.json` |
-| Input (pause) | Engine side ticketed (3 tickets) | `m1-c.json` |
-| Warning cleanup | Ticketed (4 tickets): move the warning onto `dangerPause`, fix the `warned` flags | `m1-d.json` |
-| Small fixes before the UI | Ticketed (4 tickets), including food drain set to 0 | `m1-d.json` |
-| Tick loop maths | Ticketed (6 tickets) | `m1-d.json` |
-| Browser loop | Ticketed (4 tickets) | `m1-d.json` |
-| Input (keyboard) | Ticketed (2 tickets) | `m1-d.json` |
-| UI logic | Ticketed (5 tickets) | `m1-d.json` |
-| UI drawing | Ticketed (5 tickets) | `m1-d.json` |
-| UI feedback and wiring | Ticketed (5 tickets), ending with the CSS glide | `m1-d.json` |
-| M1 exit check | Ticketed (2 tickets) | `m1-d.json` |
+| Death causes | Built (data, `killPlayer`); `checkDeath` next | `m1-c.json` (`checkDeath` revised in `m1-d-updates.json`) |
+| Loop end on death | Built | `m1-c.json` |
+| Input (pause) | Built | `m1-c.json` |
+| Warning cleanup | Built (4 tickets): move the warning onto `dangerPause`, fix the `warned` flags | `m1-d.json` |
+| Small fixes before the UI | Built, including food drain set to 0 | `m1-d.json` |
+| Tick loop maths | Built | `m1-d.json` |
+| Browser loop | Built  | `m1-d.json` |
+| Input (keyboard) | Built | `m1-d.json` |
+| UI logic | Built | `m1-d.json` |
+| UI drawing | Built | `m1-d.json` |
+| UI feedback and wiring | Built | `m1-d.json` |
+| M1 exit check | Built | `m1-d.json` |
 
 **M1 is done when** the vertical slice works end to end on the public GitHub Pages page: a player can drink water, wait (with the speed-up), see the log, get a low-water warning that pauses the game, resume with the spacebar, die, see the death popup, and start a new loop, and `npm test` passes. The M1 exit check epic holds the checklist.
 
@@ -64,12 +64,15 @@ Draft epics: Multiple actions and resources, **Queue**, **Start checks and failu
 | Progress rules and limits | Ticketed (2 tickets); `room` and `neverReset` still need tickets | `m2-b.json` |
 | Speed factors | Ticketed (1 ticket) | `m2-b.json` |
 | Active effects | Ticketed (3 tickets) | `m2-b.json` |
-| Save format | Ticketed (5 tickets) | `m2-c.json` |
-| Profiles and storage | Ticketed (6 tickets) | `m2-c.json` |
-| Export and import | Ticketed (2 tickets) | `m2-c.json` |
-| Save triggers | Ticketed (3 tickets); the location-change hook waits for Locations | `m2-c.json` |
-| Save screens | Ticketed (5 tickets) | `m2-c.json` |
-| Death window | Ticketed (2 tickets) | `m2-c.json` |
+| Locations and movement, travel and the queue, location stock | Ticketed | `m2-c.json` |
+| Idle time (M1 fix) | Ticketed (1 ticket) | `m2-e.json` |
+| Air, hidden needs, tutorial air, air display | Ticketed | `m2-e.json` |
+| Save format | Ticketed (5 tickets) | `m2-d.json` |
+| Profiles and storage | Ticketed (6 tickets) | `m2-d.json` |
+| Export and import | Ticketed (2 tickets) | `m2-d.json` |
+| Save triggers | Ticketed (3 tickets); the location-change hook waits for Locations | `m2-d.json` |
+| Save screens | Ticketed (5 tickets) | `m2-d.json` |
+| Death window | Ticketed (2 tickets) | `m2-d.json` |
 | Inventory and auto-use | Designed, not ticketed | |
 | Combined Actions | Designed in outline, **not in M2** (`combined-actions.md`) | `later-b.json` |
 
@@ -93,7 +96,7 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-c.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `m2-d.json`, `m2-e.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`.
 
 ## To be ticketed
 

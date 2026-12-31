@@ -11,7 +11,7 @@ export function startLoop(getState, defs, onFrame){
     //Pause on visibility change if document is hidden.
     document.addEventListener("visibilitychange", () => {
         if(document.hidden == true){
-            pauseGame(getState)      
+            pauseGame(getState())      
         }
         resetTiming(timing)    
     })

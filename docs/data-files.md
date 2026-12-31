@@ -43,3 +43,7 @@ All content in the data folder is packaged into defs.js for use by functions.
             message: Death message to be displayed if this key is the cause of death
             priority: numerical value to break ties if multiple deaths happen at once. Lower = handled first
          }
+
+## keys.js
+
+    An object that contains key:value pairs for every keybind : command combination

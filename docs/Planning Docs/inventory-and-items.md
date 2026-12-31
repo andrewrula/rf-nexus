@@ -36,6 +36,8 @@ Covers things the player carries, and how they interact with resources and actio
 - **[Proposed]** Items are used one at a time, checking the room again after each.
 - **[Proposed]** An item's refill value must not exceed the resource's maximum, or it would never auto-use.
 
+- **[Decided]** **Design rule:** no item refills more than the need's maximum minus its warning threshold, so it can always be used before the warning.
+
 ## Cooldown
 
 - **[Decided]** After an item is used, there is a short visible **cooldown** (about 5 seconds, **[PLACEHOLDER]**) before the same item can be used again.

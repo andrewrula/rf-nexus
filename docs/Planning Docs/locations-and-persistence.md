@@ -24,6 +24,7 @@
 - **[Decided]** The coded door **closes itself** after each passage (explained in the text).
 - **[Decided]** Being stuck where the only option is to die is acceptable. It teaches what to avoid next loop.
 - **[Decided]** Basic food and water supplies will go in the control room later.
+- **[Decided]** Narratively linked rooms usually share air. A location can also show the air of an adjoining zone (the control room shows the fire room). See `survival.md`.
 - **[Decided]** Locations are separate from **air zones**. The fire room and vents share one zone; the control room is another. Air and other events keep updating where the player is not.
 - **[Open]** Names for the rooms.
 - **[Proposed]** The station map is built from knowledge of known locations and connections.
@@ -54,7 +55,7 @@
 ## State is split into three kinds
 
 - **[Decided]** **Run state** resets every loop: current location, resources, **inventory**, item cooldowns, queue, progress that is not `neverReset`, world flags, active effects, the pause and warning flags, the death record, loop counters. See `state.md` for the fields that exist in code today.
-- **[Decided]** **Meta state** survives loops: completion counts, knowledge, `neverReset` progress, hidden actions, `loopNumber`, item priorities. See `familiarity-and-knowledge.md`.
+- **[Decided]** **Meta state** survives loops: completion counts, knowledge, `neverReset` progress, hidden actions, `loopNumber`, item priorities. Resource reveals are **not** kept; needs are revealed again each loop (see `survival.md`). See `familiarity-and-knowledge.md`.
 - **[Decided]** **Settings** are a third kind, kept per client, outside the save file. Settings so far:
   - low-resource auto-pause (on by default)
   - leave-location discard warning (on by default)

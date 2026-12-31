@@ -7,7 +7,7 @@ The opening of a loop, the soft Act 1 tutorial, and the characters in it. Status
 - **[Decided]** At the start of the loop the player is woken in a room on a station where a fire is burning. A loud alarm is sounding and it hurts their ears.
 - **[Decided]** The fire is described in the lore text as large but **away from the pathways**. It is not an immediate burning danger to the player's health. Its danger is to the **air supply**, because it burns off the oxygen and makes the air drain much faster (see `survival.md`).
 - **[Decided, tentative]** The player is probably **not** impaled. That would set a much darker tone than you want right at the start.
-- **[Decided]** All resources (air, water and food) are **hidden at first** and are revealed later (see `survival.md`).
+- **[Decided]** All resources (air, water and food) are **hidden at first** and are revealed again each loop: air shortly after the start, water in the control room, food on the walk out of the tutorial (see `survival.md`).
 
 ## Characters and names
 
@@ -39,6 +39,9 @@ Working names and a working order. These are the actions a first-time player mee
 - **[Decided]** The injector is **not an inventory item**. It exists only narratively, as a narrative moment, and not in the data.
 - **[Decided]** Check Label and Use Injector are both available from the start. Checking the label first is **optional**.
 - **[Decided]** A **one-time action** is offered from **loop 2** (`loopNumber` of 2 or more) until done, to introduce the idea of looping. The player must **choose** it, and it writes a text log explaining that they seem to have looped back in time.
+
+- **[Decided]** The player is warned that breaking down the door is a bad idea.
+- **[Proposed]** **Try Door** does this: its text says the door is locked, made of metal and unlikely to budge, before Break Down Door is offered.
 
 ### One-time actions
 
@@ -103,6 +106,7 @@ Working names and a working order. These are the actions a first-time player mee
 
 ## Terminal actions
 
+- **[Decided]** Restarting the fire room's air recycler is a control room terminal action.
 - **[Decided]** A number of actions can be taken at terminals. Some give a piece of knowledge (like the door code), some just give a text hint, and some change the world state.
 - **[Decided]** Absorbing nanites is a normal action (working name **Absorb Nanites**) with effects, and follows the knowledge rules.
 - **Note:** the examples above are kinds of terminal actions across the station. They are **not** the full list for the control room terminal, which is still to be written.
@@ -120,7 +124,7 @@ Working names and a working order. These are the actions a first-time player mee
 - The text log for the second-loop action
 - Text for each action, including how it changes with knowledge and familiarity
 - The hint list for Focus
-- The air and fire rules (see `survival.md`)
+- The air and fire numbers (rules are in `survival.md`)
 - The full list of actions at the control room terminal
 - The tutorial's explicit air caution (log lines and the air counter appearing)
 - What Glitch's first few upgrades are

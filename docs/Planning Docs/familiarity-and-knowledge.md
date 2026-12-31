@@ -74,7 +74,7 @@ Meta progression has two pillars: **familiarity** (a continuous speed-up) and **
 - **[Decided]** Meta state holds everything the player has learned or that persists through loops. It records what the player did or learned; everything else is worked out from that.
 - **[Decided]** Contents:
   - completion counts per action
-  - knowledge (including absorbed upgrades and resource reveals)
+  - knowledge (including absorbed upgrades)
   - `neverReset` progress
   - hidden actions
   - `loopNumber`

@@ -1,92 +1,106 @@
 # Survival Model
 
-## Needs
+Status tags are explained in `README.md`.
 
-- **[Decided]** First version has three survival needs: **food, water, and air**.
-- **[Decided]** Temperature and power (and possibly health) will be incorporated later in the design.
-- **[Decided]** Food exists in the data as a **placeholder** for now. It has no way to restore it yet and will be dealt with if it interferes with anything.
-- **[Open]** Whether health exists at all. Health differs in kind from the others: food, water, and air drain steadily on their own, while health is usually a buffer that only drops when other needs fail. Parked as "Decide: does health exist?" The opening does not force the question: the fire is away from the pathways and is a danger to air, not to health.
+## Vision
 
-## Opening hazards: fire and air
+- **[Decided]** **Air** kills you if you are in the wrong place or state for too long. Without a source of air you die very quickly, and getting one is always the top priority. Airless areas are plentiful and are a major exploration hurdle, with several ways to overcome it.
+- **[Decided]** **Water** is a regular pressure that forces you to gather supplies and move quickly. Few places have drinking water, and scavenged supplies run out.
+- **[Decided]** **Food** is long term. It drains slowly, restores in large amounts, has finite sources and very few renewable ones. Running out is rare and mostly forces loops to end eventually.
+- **[Decided]** Needs are never solved everywhere without a cost (for example keeping a recycler nearby). You should always weigh the slow tax on resources against progress toward goals.
+- **[Decided]** The needs feel different because their items, sources and refill methods differ. No lasting buffs from food or high resources.
+- **[Decided]** Needs only keep you alive for now. If health is added later, full health might give a mild bonus to all actions.
 
-- **[Decided]** The loop opens with a large fire and a loud alarm (see `first-playable-content.md`).
-- **[Decided]** The fire is away from the pathways. It is **not** an immediate danger to health. Its danger is that it burns off the oxygen, so the threat is to the **air** need.
-- **[Decided]** While the fire burns, the **air drain is much faster**. Putting the fire out returns it to the basic rate. This is the first real use of the "drain rates stay adjustable by game state" hook below.
-- **[Open]** The bar for air could show a caution color while the drain rate is atypical.
-- **[Decided]** Putting out the fire is part of the tutorial: venting oxygen removes all the oxygen from the room with the fire, which puts it out. The control room is sealed off from that area.
-- **[Decided]** Closing the vents lets the oxygen recirculate, and the room then **refills gradually** through an air recycler on the station.
-- **[Decided]** The **control room** has a **working recycler** that can outpace the air drain, which is why it has a consistent supply before the fire is out.
-- **[Decided]** There will probably be an action in the control room to **re-enable the air recycler** for the fire room. The fire room then recovers its air supply as the recycler works.
-- **[Decided]** Air exists in **two layers**: the **air in the room**, and a **personal stockpile** that is very small and represents holding your breath. The player uses the room's air **before** the personal stockpile.
-- **[Decided]** Air belongs to **air zones**, which are separate from locations (the fire room and vents share one). Some parts of the station have **no air**, which is a primary challenge. Most stable locations have their own **air recycler**.
-- **[Decided]** The air in the player's current room is **always the air used, if it exists**. The personal stockpile is a secondary source. If both are empty, the player **dies**.
-- **[Decided]** The personal stockpile **refills from the room's air** at a set rate. The rate is **[PLACEHOLDER]**. At base, a full personal air bar should last about a minute.
-- **[Decided]** The personal stockpile refills **automatically**. If the player is in a room with air and the stockpile is not full, air is "drawn in" naturally over time.
-- **[Decided]** A suit with a built-in air supply only raises the player's **maximum** personal air. It does **not** provide air to the room.
-- **[Proposed]** Each location carries its own air amount and recycler rate in the run state, so the whole station is reset each loop. This is a new kind of per-location state, which the locations conversation needs to cover.
-- **[Decided]** Whether an area can be given air depends on the area. There will be actions to, for example, **turn on an air recycler** in an area where it was damaged or disabled. Each damaged recycler is handled **individually**, based on the narrative situation.
-- **[Open]** How fast each recycler refills a room.
+## Time and drain
+
+- **[Decided]** **No time passes while idle**, so nothing drains. Time passes only while an action or a Wait runs.
+- **[Decided]** Drain and generation can be changed by machines, flags (a fire, an opening to space), and how much is using the resource. Areas differ in both.
+- **[Decided]** A tooltip explains the math behind the current rate.
+- **[Decided]** Maximums can grow through in-loop upgrades (better suits, more carrying capacity, Glitch upgrades).
+- **[Proposed]** Each rate is a list of labelled parts (breathing, fire, recycler). The engine adds them up and the tooltip lists them, so a new source is data.
+
+## Air
+
+### Two layers
+- **[Decided]** **Room air** is a quantity with generation and drain. **Personal air** is a small stockpile (holding your breath), about a minute at base.
+- **[Decided]** Room air is always used first. When both are empty, the player dies.
+- **[Decided]** Personal air refills automatically from room air. A suit only raises the personal maximum.
+- **[Decided]** Air tanks partly refill personal air. They may be among very few air items, so item-type caps make stockpiling hard.
+
+### Zones
+- **[Decided]** Air belongs to **air zones**, separate from locations. Narratively linked rooms usually share one. Longer pathways and some special rooms (holes, airlocks) do not.
+- **[Decided]** A breach rapidly empties a room. A room open to space always has 0 air. Repair actions flip a flag that reduces or removes the drain.
+
+### Recyclers
+- **[Decided]** Recyclers can be damaged, become more power hungry, be upgraded or be boosted by Glitch. They probably cap how many items can wait in them.
+- **[Decided]** An air recycler makes well more than the player breathes. A water recycler may make less than survival needs but helps a lot.
+- **[Open]** Refill numbers. Shared behaviour belongs to the Large Objects and Systems conversation.
+
+## Water, food and replenishing
+
+- **[Decided]** Water and food tie to the inventory, not to rooms. Jugs and bottles can be filled where there is a source, and you can drink at a tap.
+- **[Decided]** There may be items that stop a drain for a time.
+- **[Decided]** Items that fill a need are used automatically. See `inventory-and-items.md`.
+- **[Decided]** **Design rule:** no item refills more than the maximum minus the warning threshold (75 for water today), so it can always be used before the warning. No supporting code is needed.
+- **[Decided]** The "time to running out" tooltip is available on any resource and includes items that will be used automatically (30 seconds of water plus 5 minutes of bottles shows 5:30).
 
 ## Hidden resources
 
-- **[Decided]** **All** resources (air, water and food) are hidden at first, until they become more relevant. Air is revealed once it becomes clear that the fire is burning off the oxygen. From then on it stays visible, **including on later loops**.
-- **[Decided]** The reveal is triggered by a certain amount of game time having passed since the loop started. The counter shows the current drain rate. The amount of time is a **[PLACEHOLDER]**.
-- **[Open]** What triggers the reveal of water and food. The current guess is shortly after the tutorial rooms end.
-- **[Decided]** Reveals are stored as knowledge keys. The bar stays visible on later loops, but items must still be picked up each loop. Each need carries a flag saying whether it starts hidden.
+- **[Decided]** Needs start hidden. A hidden need **does not drain**. Other future resources are decided case by case.
+- **[Decided]** Needs are revealed at the same point in **every loop**, and their drain starts then. (This replaces the earlier rule that a reveal carried over to later loops.)
 
-## How the needs differ
+| Need | Revealed |
+|---|---|
+| Air | A few seconds after the loop starts (**[PLACEHOLDER]**) |
+| Water | On entering the control room, by any route |
+| Food | When the walk out of the tutorial area begins |
 
-- **[Decided]** **Air** is the most urgent need.
-- **[Decided]** **Food** is the least urgent, and the least readily accessible.
-- **[Decided]** Water and food tie to **resources in the inventory**, not to rooms. Air is the one that ties to rooms.
-- **[Decided]** The player gets a **"time to running out"** readout, based on their current supplies. It is available on **any resource**, shown in a **hover tooltip**.
-- **[Decided]** A full comparison of water, food and air (drain, replenishing, warnings, hiding and reveal) is a planned design conversation. See `open-questions.md`.
+- **[Decided]** Room air belongs to the room, so it drains from the start even while the air bars are hidden. Personal air stays full until the room runs out.
+- **[Proposed]** Reveals are stored in run state.
+- **[Decided]** Some extra food is given before the long walk, so the player sees food going down and feels familiarity speed up a long action.
 
-## How each need is defined
+## Opening: fire and air
 
-- **[Proposed]** Each need is a data entry, not code. Each carries:
-  - id and display name
-  - maximum value
-  - drain rate
-  - warning threshold, and warning text
-  - the **death cause** it triggers at zero (an id into the death list below)
-- **[Proposed]** What restores a need is not stored on the need. Actions and items declare what they restore, so there is one place to keep in sync.
-- **[Proposed]** Adding temperature or power later means adding a data entry.
-- **[Proposed]** Drain rates stay adjustable by game state, so needs can later affect each other (for example, losing power speeding up the air drain). Nothing is designed for this yet; only the hook is kept.
-- **[PLACEHOLDER]** Current numbers: water max 100, food max 200, warning at 25. Water drains 1 per second. **Food drain is 0 for now**, because nothing can restore food yet and the vertical slice should not end in unavoidable starvation. It returns when food gets a real design.
+- **[Decided]** The fire is away from the pathways. It is a danger to air, not health, and makes room air drain much faster.
+- **[Decided]** In loop 1 the player should ideally drop through the hatch with very little air, possibly below the warning, then watch it refill.
+- **[Decided]** The control room is sealed off and has a working recycler that outpaces the drain.
+- **[Decided]** From the control room the player can see the fire room's air, so it is visible when it is exhausted and when it returns.
+- **[Decided]** Venting the fire room removes its oxygen and puts out the fire. Closing the vents lets it recirculate and refill gradually.
+- **[Decided]** Restarting the fire room's recycler is an action at the control room terminal.
+- **[Proposed]** The fire room refills only once the vents are closed and the recycler is restarted.
+- **[Decided]** The player is warned enough that breaking down the door looks like a bad idea (see `first-playable-content.md`).
 
 ## Warnings
 
-- **[Decided]** When a need drops to its warning threshold during a queue or a Wait, the game auto-pauses through `dangerPause` and a message is logged. On by default. A setting to turn it off will be added eventually. See `time-and-actions.md`.
-- **[Proposed]** The warning threshold for each need lives in its data entry, so the setting only needs to flip one on/off flag.
-- **[Proposed]** A need warns once per drop. It can warn again only after rising back above its threshold.
-- **[Decided]** Once there is a UI, a low resource should visibly stand out (for example flashing).
-- **[Decided]** The **air warning triggers off the personal stockpile** and uses the existing low-resource auto-pause.
-- **[Decided]** The caution color, the log line and the auto-pause should all trigger at **roughly the same time**.
-- **[Decided]** In the tutorial area the player gets **more explicit caution**, probably through log lines and through the air resource appearing where it did not exist before.
+- **[Decided]** **One** warning level per need. At the threshold the game auto-pauses through `dangerPause`, logs a message and the bar gets more aggressive.
+- **[Decided]** The air warning triggers on **personal** air.
+- **[Decided]** The auto-pause applies only to resources, with **one** off switch for all of them (on by default). Story dangers cannot be bypassed.
+- **[Proposed]** A need warns once per drop, and can warn again after rising above its threshold.
+- **[Decided]** The tutorial gives extra air caution through log lines and the air bar appearing.
 
-## Replenishing
+## What the player sees (input to resource bar design)
 
-- **[Decided]** Items that can fill a resource are used automatically by default, with a short cooldown that nothing bypasses. See `inventory-and-items.md`.
-- **[Decided]** The "time to running out" readout **includes items that will be used automatically**. Example: personal water with 30 seconds left plus 5 minutes' worth of water bottles shows **5:30**.
+- **[Decided]** Every resource the player is aware of at the current location: room air and power with generation and drain, vehicles and systems there, and personal resources with their current drain or refill.
+- **[Decided]** Each bar shows name, current value and maximum first.
+- **[Decided]** It also shows: refill items held (a color change), draining with no refill available (highlight), and which source is being drained.
+- **[Decided]** At the warning threshold the visuals get more aggressive, together with the pause.
 
-## Death causes
+## Death
 
-- **[Decided]** The ways to die live in **one shared list** (its own data file), not on the needs. Some causes have nothing to do with a need (the station exploding, a story event).
-- **[Decided]** Each cause has an **id**, a **message**, and a **priority**. A need names its cause by id (water names `thirst`, food names `hunger`). A narrative event can trigger any cause by id.
-- **[Decided]** If several causes occur in the same step, the lowest priority number wins. The priority numbers are **[PLACEHOLDER]** values.
-- **[Decided]** When a need hits zero the loop ends **instantly**. There is no grace period.
-- **[Decided]** One function ends a loop by death (`killPlayer`). It marks the state dead and records the cause id and the time of death. The first death wins.
-- **[Decided]** Ending a loop by hand is treated the same as dying. It can be one more entry in the death list, with its own text.
-- **[Decided]** The death check runs inside `stepGame`.
-- **[Open]** A new death cause for running out of air (for example `suffocation`) is needed, with its own message and priority.
-- **[Proposed]** Death text can vary with familiarity, so the fifth death from thirst reads differently from the first.
+- **[Decided]** A need at zero ends the loop instantly, through `killPlayer`. Ending a loop by hand is treated the same way.
+- **[Decided]** Causes live in one shared list with id, message and priority. The lowest number wins a tie.
+- **[Decided]** Running out of air needs its own cause (**[Proposed]** id `suffocation`).
+- **[Decided]** Messages are short, possibly with a hint about avoiding that death, based on cause and location.
 
-## Failure presentation
+## Data and current numbers
 
-- **[Decided]** The player is told that they died, how they died, some information about that loop, and can start a new loop or exit to the menu. See `loops-screens-and-saving.md`.
+- **[Proposed]** Each need is a data entry: id, name, maximum, drain rate, warning threshold and text, death cause, whether it starts hidden.
+- **[Proposed]** Actions and items declare what they restore.
+- **[PLACEHOLDER]** Water max 100, drain 1 per second. Food max 200. Warning at 25. Food drain is 0 until the walk and food sources exist.
 
-## Notes
+## Later resources
 
-- Dying should come from decisions, not from an unwatched queue. That is the reason for the warning auto-pause.
-- Drain rates and thresholds are balancing numbers to be set during the first-playable-content design.
+- **[Decided]** **Power** will be a core system: amounts per area, generation (power plants, solar), systems that are on or off with power costs, moving power, batteries, powering systems from batteries, charging vehicles and pulling charge back out. It gets its own conversation.
+- **[Decided]** **Temperature** is likely, with effects in very hot or cold areas. Some resources appear only in certain places.
+- **[Decided]** **Mental resources**, gained and spent through meditation on a spiritual or cognitive plane, are on the long-term roadmap.
+- **[Open]** Whether Glitch gets a resource bar. Whether health exists.

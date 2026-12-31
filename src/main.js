@@ -32,9 +32,6 @@ createActionButtons(defs,onActionClick)
 createWaitButton(onWaitClick)
 startKeyboard(defs.keys,(element) => {
     runCommand(giveState(),element)
-    var currentState = giveState()
-    console.log(currentState)
-    console.log("Executed command for " + element)
 }) 
 startLoop(giveState, defs, onFrame)
 

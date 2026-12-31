@@ -17,15 +17,26 @@ function closeTo(a,b){
     else return false
 }
 
+function greaterThan(a,b){
+    if (a-b > 0){
+        return true
+    }
+    else return false
+}
+
 test("the wait ramp starts at normal speed and only speeds up", () => {
     var testRamp = wait.ramp;
     assert.deepEqual(testRamp[0], {afterSeconds:0, scale:1})
     var prevAfterSeconds = testRamp[0].afterSeconds
     var prevScale = testRamp[0].scale
     //Skip index 0 because we already checked that
-    for (var i=1; i >= testRamp.length; i++){
-        assert.ok(testRamp[i].afterSeconds > prevAfterSeconds)
-        assert.ok(testRamp[i].scale > prevScale)
+    for (var i=1; i < testRamp.length; i++){
+        console.log(testRamp[i].afterSeconds)
+        console.log(prevAfterSeconds)
+        console.log(testRamp[i].scale)
+        console.log(prevScale)
+        assert.ok(greaterThan(testRamp[i].afterSeconds, prevAfterSeconds))
+        assert.ok(greaterThan(testRamp[i].scale, prevScale))
         prevAfterSeconds = testRamp[i].afterSeconds
         prevScale = testRamp[i].scale
     }

@@ -10,6 +10,7 @@ export function killPlayer(state, defs, causeId){
         causeId: causeId,
         timeMs: state.clock.timeMs
     }
+    if(state.wait != null){state.wait = null}
 }
 
 export function checkDeath(state, defs){
