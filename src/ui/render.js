@@ -1,11 +1,12 @@
 import { getTimeScale } from "../engine/wait.js"
 import { formatRunTime, isResourceLow, getBarPercent } from "./format.js"
+import { getDeathSummary } from "../engine/summary.js"
 
 
 var barElements = {}
 var buttonElements = {}
 var logFingerprint = {lastLogLength: 0, lastLogTime: 0, lastLogText: "", lastLogCount: 0}
-
+var deathSummary = {}
 
 export function createResourceBars(defs){
     for(const need of Object.entries(defs.needs)) {
@@ -153,4 +154,43 @@ export function renderPause(state){
     if (state.paused == false){
         pauseContainer.classList.add("hidden")
     } 
+}
+
+export function renderDeathPopup(state,defs,onStartNewLoop){
+    if (state.status == "running"){
+        console.log("Not dead")
+        var deathPopup = document.getElementById("death-popup")
+        deathPopup.classList.add("hidden")
+        return
+    }
+    if (state.status == "dead"){
+        console.log("Oh noes, we're dead! Better do death popup things.")
+        var deathPopup = document.getElementById("death-popup")
+        if(deathPopup.classList.contains("hidden")){
+            deathSummary = getDeathSummary(state,defs)
+            var lineBreak = document.createElement("br")
+            var lineBreak2 = document.createElement("br")
+            var lineBreak3 = document.createElement("br")
+            var youDied = document.createElement("span")
+            youDied.textContent = "You Died"
+            var deathMessage = document.createElement("span")
+            deathMessage.textContent = getDeathSummary(state,defs).message
+            var runTime = document.createElement("span")
+            runTime.textContent = "Total Run Time: " + formatRunTime(getDeathSummary(state,defs).runTimeMs)
+            var newLoopButton = document.createElement("button")
+            newLoopButton.textContent = "Start New Loop?"
+            newLoopButton.addEventListener('click', () => {
+                onStartNewLoop()
+            })
+            deathPopup.append(youDied)
+            deathPopup.append(lineBreak)
+            deathPopup.append(deathMessage)
+            deathPopup.append(lineBreak2)
+            deathPopup.append(runTime)
+            deathPopup.append(lineBreak3)
+            deathPopup.append(newLoopButton)
+            deathPopup.classList.remove("hidden")
+            return
+        }
+    }
 }
