@@ -1,6 +1,6 @@
 import { getTimeScale } from "../engine/wait.js"
-import {getBarPercent} from "./format.js"
-import { formatRunTime } from "./format.js"
+import { formatRunTime, isResourceLow, getBarPercent } from "./format.js"
+
 
 var barElements = {}
 var buttonElements = {}
@@ -39,6 +39,12 @@ export function renderResources(state,defs){
         var numberSpan = barElements[needName].number
         var percent = getBarPercent(state.resources[needName],defs.needs[needName].max)
         barFillDiv.style.width = percent + "%"
+        if(isResourceLow(state,defs,needName) == true){
+            barFillDiv.classList.add("low")
+        }
+        if(isResourceLow(state,defs,needName) == false){
+            barFillDiv.classList.remove("low")
+        }
         numberSpan.textContent = Math.ceil(state.resources[needName]) + "/" + defs.needs[needName].max             
     }
 }

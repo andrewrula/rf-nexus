@@ -87,3 +87,20 @@ body {
     border-color: #90e0ef;
     box-shadow: 0 0 15px rgba(144, 224, 239, 0.8);    
 }
+
+
+@keyframes low-pulse {
+  from {
+    filter: brightness(100%);
+  }
+  50% {
+    filter: brightness(80%);
+  }
+  to {
+    filter: brightness(100%);
+  }
+}
+
+.low {
+    animation: low-pulse 2s infinite;
+}
