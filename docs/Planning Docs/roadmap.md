@@ -66,6 +66,8 @@ Draft epics: Multiple actions and resources, **Queue**, **Start checks and failu
 | Active effects | Ticketed (3 tickets) | `m2-b.json` |
 | Locations and movement, travel and the queue, location stock | Ticketed | `m2-c.json` |
 | Idle time (M1 fix) | Ticketed (1 ticket) | `m2-e.json` |
+| Idle rule test (before the Queue) | Ticketed (1 ticket) | `m2-f.json` |
+| Small fixes: warning pause reason | Ticketed (1 ticket) | `m2-f.json` |
 | Air, hidden needs, tutorial air, air display | Ticketed | `m2-e.json` |
 | Save format | Ticketed (5 tickets) | `m2-d.json` |
 | Profiles and storage | Ticketed (6 tickets) | `m2-d.json` |
@@ -96,7 +98,7 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `m2-d.json`, `m2-e.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `m2-d.json`, `m2-e.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`, `m2-f.json`.
 
 ## To be ticketed
 
