@@ -26,6 +26,8 @@
 - **[Proposed]** Three screens: main menu, game, loop summary. A tiny "which screen is showing" module manages them and also gives pause and settings a home.
 - **[Decided]** The main menu offers **Continue** (resume) and **New game**, **[Proposed]** as part of the resume feature.
 
+- **[Decided]** Equipment, Codex and Options open as overlays over the game, which pauses. Options holds save, quit, menu and end loop (see `ui-design.md`).
+
 ## Saving and resume
 
 ### Terms

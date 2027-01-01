@@ -26,6 +26,10 @@ What an action can declare in its data file. Status tags are explained in `READM
 | `important` | A failure may pause the game | false |
 | `completeText`, `failText`, `stallText` | Log text | none (silent) |
 
+## Display
+
+- **[Proposed]** Optional `icon`, `group` (collect, terminal, vehicle, travel) and `flavorText` fields for the action row and tooltip (see `ui-design.md`).
+
 ## Location
 
 - **[Decided]** An action can belong to one location, several, everywhere, or depend on context (for example "Get Into Vehicle" only where the vehicle is).

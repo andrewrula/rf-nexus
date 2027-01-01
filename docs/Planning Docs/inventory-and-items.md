@@ -63,6 +63,10 @@ Covers things the player carries, and how they interact with resources and actio
 - **[Decided]** The item count drops by one, the resource bar rises with a pulse or other notice, and the cooldown is visible.
 - **[Proposed]** Each use writes a log line. The visual cue looks different from the low-resource pulse and has a reduced-motion version.
 
+## Screen design
+
+- **[Decided]** A used item greys out and clears right to left over the cooldown. Priority is cycled by an icon on the item (High, Mid, Low, None). Manual use is double click only. See `ui-design.md`.
+
 ## Links to other systems
 
 - Prerequisites: see `queue.md` and `time-and-actions.md`.

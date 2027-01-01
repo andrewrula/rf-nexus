@@ -23,6 +23,7 @@ Index and overview for the project. Start here.
 | `loops-screens-and-saving.md` | Loop end, death popup, summary screen, screen flow, saving, resume, settings |
 | `queue.md` | Queue rules, failing, stacking, consumption, visibility |
 | `action-data-format.md` | What an action can declare in its data |
+| `ui-design.md` | Look and feel, layout, resource bars, action and queue rows, log |
 | `combined-actions.md` | Groups of actions queued together |
 | `open-questions.md` | Parking lot, decisions made, and the queue of design conversations |
 

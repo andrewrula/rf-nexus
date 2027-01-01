@@ -16,6 +16,10 @@ How the player lines up actions, how they start, and what happens when they cann
 - **[Proposed]** Entries created by a Combined Action will carry an optional group tag so the UI can draw them together (see `combined-actions.md`).
 - Everything is plain data, so it saves and resumes like the rest of the run state.
 
+## On screen
+
+- **[Decided]** Row layout, cancel button, stop-early flag and stack count are described in `ui-design.md`.
+
 ## Adding actions
 
 - **[Decided]** The player can add to the **end** or the **front**. Both are allowed while paused.

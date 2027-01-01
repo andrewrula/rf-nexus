@@ -67,6 +67,11 @@
 
 - **[Decided]** Loop conditions change only through **specific narrative moments**. There is no generic "start with more stuff" system. See `familiarity-and-knowledge.md`.
 
+## Panels
+
+- **[Decided]** A panel the player has discovered stays visible on later loops, so it is remembered in meta state.
+- **[Decided]** An area can later tint the UI. Only the hook is built now.
+
 ## Codex
 
 - **[Decided]** Each location has a codex entry that updates with the player's knowledge. It reminds the player of their place in the narrative and outstanding goals, and lists items, their locations, counts and sources.

@@ -59,6 +59,8 @@ grab_data_disk
 
 ## Behaviour
 
+- **[Proposed]** Group rows follow the queue row style in `ui-design.md`.
+
 - **[Proposed]** Expanded entries carry a group tag `{ id, instance }`. The UI draws entries that share an instance as one group, and a stack of groups can show as a multiplier.
 - **[Proposed]** Cancelling the group header removes all of its remaining entries. Components can still be cancelled one at a time.
 - **[Proposed]** Each component completes as an ordinary action and earns its own familiarity. The group discount, when built, is one more duration multiplier.

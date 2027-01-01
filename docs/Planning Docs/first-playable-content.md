@@ -9,6 +9,8 @@ The opening of a loop, the soft Act 1 tutorial, and the characters in it. Status
 - **[Decided, tentative]** The player is probably **not** impaled. That would set a much darker tone than you want right at the start.
 - **[Decided]** All resources (air, water and food) are **hidden at first** and are revealed again each loop: air shortly after the start, water in the control room, food on the walk out of the tutorial (see `survival.md`).
 
+- **[Decided]** The first screen shows only the actions list and the log. Other panels fade in as they become relevant (see `ui-design.md`).
+
 ## Characters and names
 
 - **[Decided]** **Glitch** is a nanite swarm that lives inside the player. Healing is one of the things it can do, but not the only one.

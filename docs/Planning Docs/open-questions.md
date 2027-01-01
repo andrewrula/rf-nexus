@@ -16,8 +16,8 @@ These are the planned design sessions, roughly in the order to hold them.
 | 6 | **Meta state** | **Done.** See `familiarity-and-knowledge.md` | What it should hold; where progress that is never cleared lives; knowledge; its shape in a save |
 | 7 | **Saving** | **Done.** See `loops-screens-and-saving.md` | Profiles, autosave and manual saves, death, export/import, versioning |
 | 8 | **Resource needs** | **Done.** See `survival.md` | Air, water and food; drain, replenishing, warnings, hiding and reveal |
-| 9 | **Resource bar design** | **Next.** Partly answered in `survival.md` | Exact colors and highlighting, text labels, tooltip layout, how a reveal looks, how the pulse and item-use cue fit |
-| 10 | **Large Objects and Systems** | Queued | Standard air and water recyclers, damage, upgrades, power use, waiting-item caps, vehicles |
+| 9 | **Resource bar design** **Done.** See `ui-design.md` | Exact colors and highlighting, text labels, tooltip layout, how a reveal looks, how the pulse and item-use cue fit |
+| 10 | **Large Objects and Systems** | **Next** | Standard air and water recyclers, damage, upgrades, power use, waiting-item caps, vehicles |
 | 11 | **Power** | Queued, later | Generation, systems, moving power, batteries, vehicles |
 
 ## Decisions made recently
@@ -37,7 +37,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Focus | After Use Injector; gives hints based on what the player has not done yet |
 | Hiding actions | A minimized "Hidden Actions" section; each action can be unhidden |
 | Glitch upgrades | Glitch absorbs nanites and functions at terminals; a major progression that unlocks areas. Upgrades persist, and the absorbed nanites are gone from the world on later loops |
-| Air | Two layers: room air, used first, and a very small personal stockpile (holding your breath). A suit could expand it later |
+| Air | Two layers: personal air always drains and room air resupplies it; a very small personal stockpile (holding your breath). A suit could expand it later |
 | Rooms and air | Each room has its own air supply; some areas have none; stable locations have an air recycler |
 | No air at all | The player dies when both room air and personal air are gone |
 | Personal air refill | Automatic, from room air, at a rate to be set; a full bar lasts about a minute at base |
@@ -188,3 +188,9 @@ These are the planned design sessions, roughly in the order to hold them.
 - Temperature and power needs
 - Drag-and-drop queue reordering
 - Combined Action time discount
+
+## Open items from UI design
+
+| Item | Notes |
+|---|---|
+| **Low text label and accessibility** | Parked. |

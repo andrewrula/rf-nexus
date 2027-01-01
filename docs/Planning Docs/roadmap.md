@@ -18,7 +18,7 @@ Each ticket has a short description, a "done when" line, and a test where the ou
 ## Milestones (draft)
 
 ### Design phase (before M1 completes)
-Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversations 1 (queue), 2 (tick loop), 3 (inventory and auto-use) and 4 (action data format) are done. Conversations 5 (locations and movement), 6 (meta state) and 7 (saving) are done. Conversation 8 (resource needs) is done. Resource bar design is next. Still-to-write docs: text model, narrative moments and goals, early content milestones.
+Output: the docs in this folder. The remaining design conversations are listed in order in `open-questions.md`. Conversations 1 (queue), 2 (tick loop), 3 (inventory and auto-use) and 4 (action data format) are done. Conversations 5 (locations and movement), 6 (meta state) and 7 (saving) are done. Conversation 8 (resource needs) is done. Conversation 9 (resource bars and UI) is done (`ui-design.md`). Large Objects and Systems is next. Still-to-write docs: text model, narrative moments and goals, early content milestones.
 
 ### M0: Project setup
 Complete. Repo, structure, tests, board, issue template, CI workflow.
@@ -75,6 +75,8 @@ Draft epics: Multiple actions and resources, **Queue**, **Start checks and failu
 | Save triggers | Ticketed (3 tickets); the location-change hook waits for Locations | `m2-d.json` |
 | Save screens | Ticketed (5 tickets) | `m2-d.json` |
 | Death window | Ticketed (2 tickets) | `m2-d.json` |
+| UI layout, resource bars, action list, log, queue panel | Ticketed | `m2-g.json` |
+| UI features waiting on other systems | Ticketed (Later) | `m2-g.json` |
 | Inventory and auto-use | Designed, not ticketed | |
 | Combined Actions | Designed in outline, **not in M2** (`combined-actions.md`) | `later-b.json` |
 
@@ -98,7 +100,7 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `m2-d.json`, `m2-e.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`, `m2-f.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `m2-d.json`, `m2-e.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`, `m2-f.json`, `m2-g.json`, `m2-e-updates.json`.
 
 ## To be ticketed
 

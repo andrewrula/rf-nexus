@@ -23,7 +23,7 @@ Status tags are explained in `README.md`.
 
 ### Two layers
 - **[Decided]** **Room air** is a quantity with generation and drain. **Personal air** is a small stockpile (holding your breath), about a minute at base.
-- **[Decided]** Room air is always used first. When both are empty, the player dies.
+- **[Decided]** Personal air always drains, and room air resupplies it. (This replaces "room air is used first".) When both are empty, the player dies.
 - **[Decided]** Personal air refills automatically from room air. A suit only raises the personal maximum.
 - **[Decided]** Air tanks partly refill personal air. They may be among very few air items, so item-type caps make stockpiling hard.
 
@@ -55,7 +55,7 @@ Status tags are explained in `README.md`.
 | Water | On entering the control room, by any route |
 | Food | When the walk out of the tutorial area begins |
 
-- **[Decided]** Room air belongs to the room, so it drains from the start even while the air bars are hidden. Personal air stays full until the room runs out.
+- **[Decided]** Room air belongs to the room, so it drains from the start even while the air bars are hidden. A hidden personal air bar does not drain.
 - **[Proposed]** Reveals are stored in run state.
 - **[Decided]** Some extra food is given before the long walk, so the player sees food going down and feels familiarity speed up a long action.
 
@@ -78,11 +78,13 @@ Status tags are explained in `README.md`.
 - **[Proposed]** A need warns once per drop, and can warn again after rising above its threshold.
 - **[Decided]** The tutorial gives extra air caution through log lines and the air bar appearing.
 
-## What the player sees (input to resource bar design)
+## What the player sees
+
+Full bar design is in `ui-design.md`.
 
 - **[Decided]** Every resource the player is aware of at the current location: room air and power with generation and drain, vehicles and systems there, and personal resources with their current drain or refill.
-- **[Decided]** Each bar shows name, current value and maximum first.
-- **[Decided]** It also shows: refill items held (a color change), draining with no refill available (highlight), and which source is being drained.
+- **[Decided]** Personal bars show name, current value and maximum. Area bars show the current value, with the rest on hover.
+- **[Decided]** The empty part of a bar is black while refills are available and red when there are none.
 - **[Decided]** At the warning threshold the visuals get more aggressive, together with the pause.
 
 ## Death
@@ -103,4 +105,4 @@ Status tags are explained in `README.md`.
 - **[Decided]** **Power** will be a core system: amounts per area, generation (power plants, solar), systems that are on or off with power costs, moving power, batteries, powering systems from batteries, charging vehicles and pulling charge back out. It gets its own conversation.
 - **[Decided]** **Temperature** is likely, with effects in very hot or cold areas. Some resources appear only in certain places.
 - **[Decided]** **Mental resources**, gained and spent through meditation on a spiritual or cognitive plane, are on the long-term roadmap.
-- **[Open]** Whether Glitch gets a resource bar. Whether health exists.
+- **[Open]** Whether health exists. (Glitch has a bar counting nanite points; see `ui-design.md`.)

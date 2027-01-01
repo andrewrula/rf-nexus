@@ -61,6 +61,10 @@ Full detail is in `queue.md`. In short:
 - **[Decided]** Once there is a UI, a low resource should stand out (for example flashing once it is low).
 - **[Decided]** Accessibility for the highlight (a non-moving version for reduced motion, and not relying on colour alone) is deferred until the UI is closer to a testable product.
 
+## Controls on screen
+
+- **[Decided]** A running/paused button pauses on click, with the Wait button above it. The queue panel shows the estimated queue time and the loop time (see `ui-design.md`).
+
 ## Order of one game step
 
 - **[Proposed]** `stepGame` does the following, in order, and does nothing at all if the game is dead, paused, or idle (nothing running, nothing queued and no Wait):
