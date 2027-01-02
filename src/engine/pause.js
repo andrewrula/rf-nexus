@@ -8,7 +8,7 @@ export function dangerPause(state, reason, message){
     else state.paused = true
     state.pauseReason = reason
     if(message != null){
-        addLog(state,message)
+        addLog(state,message, "warning")
     }
     cancelWait(state)
 }

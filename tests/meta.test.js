@@ -4,7 +4,6 @@ import { createMetaState } from "../src/engine/meta.js";
 
 test("Meta state is well formed", ()=> {
     const metaState = createMetaState()
-    console.log(metaState)
     assert.deepEqual(metaState,
         {loopNumber: 1,
         completionCounts: {},

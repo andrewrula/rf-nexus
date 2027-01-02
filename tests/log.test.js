@@ -12,7 +12,7 @@ test("addLog records the game time and the text", () => {
     var testState = createRunState(defs.needs)
     testState.clock.timeMs = 3000
     addLog(testState,"Hello")
-    assert.deepEqual(testState.log, [{timeMs: 3000, text:"Hello"}])
+    assert.deepEqual(testState.log, [{timeMs: 3000, text:"Hello", kind: "warning"}])
 })
 
 test("the log keeps only the newest entries", () => {
