@@ -20,9 +20,7 @@ function createFakeBackend() {
 
 test("tests reading and writing a value to fake storage", ()=> {
     var fakeBackEnd = createFakeBackend()
-    var storage = createStorage(fakeBackEnd).write("foo","bar")
-    console.log(fakeBackEnd)
-    console.log(storage)
+    createStorage(fakeBackEnd).write("foo","bar")
     assert.equal(createStorage(fakeBackEnd).read("foo"), "bar")
 })
 
