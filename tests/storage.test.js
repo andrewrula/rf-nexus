@@ -28,6 +28,5 @@ test("tests writing and removing a value from fake storage", ()=> {
     var fakeBackEnd = createFakeBackend()
     createStorage(fakeBackEnd).write("foo","bar")
     createStorage(fakeBackEnd).remove("foo")
-    console.log(fakeBackEnd)
     assert.equal(createStorage(fakeBackEnd).read("foo"), undefined)
 })

@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createMetaState } from "../src/engine/meta.js";
-import { create } from "node:domain";
 
 test("Meta state is well formed", ()=> {
-    metaState = createMetaState()
+    const metaState = createMetaState()
+    console.log(metaState)
     assert.deepEqual(metaState,
-        {loopNumber: 5,
+        {loopNumber: 1,
         completionCounts: {},
         knowledge: {},
         neverResetProgress: {},
@@ -17,8 +17,8 @@ test("Meta state is well formed", ()=> {
 })
 
 test("Meta states are independent", ()=> {
-    metaState = createMetaState();
-    metaState2 = createMetaState();
+    const metaState = createMetaState();
+    const metaState2 = createMetaState();
     metaState.loopNumber = 7
     assert.equal(metaState2.loopNumber, 1)
 })
