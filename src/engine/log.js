@@ -4,7 +4,7 @@ export function addLog(state, text, kind){
     state.log.push({
         timeMs: state.clock.timeMs,
         text: text,
-        kind: "warning",
+        kind: "warning" ?? "",
     })
     while(state.log.length > MAX_LOG_ENTRIES) {
         state.log.shift()
