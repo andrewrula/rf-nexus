@@ -8,6 +8,7 @@ export function createRunState(needs){
     return {        
         clock : createClock(),
         resources : resources,
+        inventory: {},
         current : null,
         partialProgress : {},
         log : [],

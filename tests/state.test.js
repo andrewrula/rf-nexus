@@ -14,7 +14,15 @@ test("Newly created state has desired shape", () => {
     assert.equal(testState.paused, false)
     assert.deepEqual(testState.warned, {})
     assert.equal(testState.wait,null)
+    assert.deepEqual(testState.inventory, {})
 })
+
+test("Two states do not share an inventory", () =>{
+    const testState = createRunState(needs)
+    const testState2 = createRunState(needs)
+    testState.inventory.plate = 3
+    assert.deepEqual(testState2.inventory,{})
+    }) 
 
 test("State is plain data with no functions", () => {
     const testState = createRunState(needs)
