@@ -19,7 +19,7 @@ export function createResourceBars(defs){
         var barTrackDiv = document.createElement("div")
         var barFillDiv = document.createElement("div")
         var numberSpan = document.createElement("span")
-        containerDiv.className = need[1].name + "-container"
+        containerDiv.className = need[1].id + "-container resource"
         barTrackDiv.className = "bar-track " + need[1].id + "-track"
         barFillDiv.className = "bar-fill " + need[1].id + "-fill"
         nameSpan.textContent = need[1].name
