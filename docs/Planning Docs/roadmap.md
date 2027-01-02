@@ -15,6 +15,12 @@ Structure: **milestone > epic > ticket.** Epics below are a draft. Tickets are w
 
 Each ticket has a short description, a "done when" line, and a test where the output is testable. Descriptions are explicit and hand-holding, and contain no full code.
 
+## Dependencies
+
+- **[Decided]** Dependencies are planned whenever tickets are written, so the order of work is clear.
+- They are kept in one file, `tickets/dependencies.json`, and shown on GitHub as "blocked by" links.
+- `scripts/link-tickets.mjs` applies the file. Run it after creating tickets, or whenever the file changes. It adds links and never removes them.
+
 ## Milestones (draft)
 
 ### Design phase (before M1 completes)
@@ -61,7 +67,7 @@ Draft epics: Multiple actions and resources, **Queue**, **Start checks and failu
 | Queue display helpers | Ticketed (2 tickets) | `m2-a.json` |
 | Item consumption | Ticketed (3 tickets) | `m2-b.json` |
 | Action effects and requirements | Ticketed (4 tickets) | `m2-b.json` |
-| Progress rules and limits | Ticketed (2 tickets); `room` and `neverReset` still need tickets | `m2-b.json` |
+| Progress rules and limits | Ticketed (2 tickets); `room` in `m2-c.json`, `neverReset` in `m2-h.json` | `m2-b.json` |
 | Speed factors | Ticketed (1 ticket) | `m2-b.json` |
 | Active effects | Ticketed (3 tickets) | `m2-b.json` |
 | Locations and movement, travel and the queue, location stock | Ticketed | `m2-c.json` |
@@ -77,7 +83,9 @@ Draft epics: Multiple actions and resources, **Queue**, **Start checks and failu
 | Death window | Ticketed (2 tickets) | `m2-d.json` |
 | UI layout, resource bars, action list, log, queue panel | Ticketed | `m2-g.json` |
 | UI features waiting on other systems | Ticketed (Later) | `m2-g.json` |
-| Inventory and auto-use | Designed, not ticketed | |
+| Meta in play, Knowledge, Once-ever actions, Never-reset progress | Ticketed | `m2-h.json` |
+| Items and auto-use, Inventory panel | Ticketed | `m2-h.json` |
+| Settings, Familiarity, Stop before completion, Hidden actions | Ticketed | `m2-h.json` |
 | Combined Actions | Designed in outline, **not in M2** (`combined-actions.md`) | `later-b.json` |
 
 ### M3: Loops and meta progression
@@ -100,8 +108,13 @@ Issues labeled `decision` and `later`. See `open-questions.md`.
 - Setup on your side: the `gh` CLI, signed in (`gh auth login`), run from the root of the repo.
 - **To create new tickets:** `node scripts/create-tickets.mjs tickets/<file>.json` for a dry run, then add `--create`. Tickets whose title already exists are skipped, so it is safe to run twice. Labels and milestones must already be in `tickets/config.json`.
 - **To rewrite existing tickets:** `node scripts/update-tickets.mjs tickets/<file>.json` for a dry run, then add `--update`. Issues are matched by exact title, and only the description text changes. To rename a ticket, edit it on GitHub by hand.
-- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `m2-d.json`, `m2-e.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`, `m2-f.json`, `m2-g.json`, `m2-e-updates.json`.
+- Ticket files so far: `m0.json`, `m1-a.json`, `m1-b.json`, `m1-b-updates.json`, `m1-c.json`, `m1-d.json`, `m1-d-updates.json`, `m1-e.json`, `m2-a.json`, `m2-a-updates.json`, `m2-b.json`, `m2-b-updates.json`, `m2-c.json`, `m2-d.json`, `m2-e.json`, `later.json`, `later-b.json`, `later-c.json`, `later-d.json`, `later-e.json`, `m1-f-updates.json`, `m2-f.json`, `m2-g.json`, `m2-e-updates.json`, `m2-h.json`, `m2-h-updates.json`.
 
 ## To be ticketed
 
-- **[Decided]** An "end this loop" button.
+Designed or partly designed, but needing decisions before tickets:
+
+- Opening actions (durations, text, Focus hints, knowledge-dependent names)
+- Food items and the walk out of the tutorial
+- Codex and station map
+- Combined Actions

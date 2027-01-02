@@ -154,6 +154,7 @@ These are the planned design sessions, roughly in the order to hold them.
 | Item | Notes |
 |---|---|
 | **Hint for impossible queued items** | Optional later UI feature that never blocks queueing. |
+| **Free Drink Water** | Whether the free action stays once water bottles exist. |
 
 ## Not yet confirmed
 
